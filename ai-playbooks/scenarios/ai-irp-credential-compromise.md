@@ -73,7 +73,7 @@ aws iam put-user-policy \
 
 > ⚠️ **Requires user confirmation before executing.**
 
-Any temporary credentials issued before key disable are still valid for up to 12 hours. This policy invalidates all sessions issued before the current time.
+Temporary credentials issued from the key before it was disabled remain valid until they expire: up to 36 hours for credentials from GetSessionToken or GetFederationToken, and up to the role's maximum session duration (at most 12 hours) for role sessions from AssumeRole. This policy invalidates the user's temporary credentials issued before the current time. It does not revoke role sessions; for any role assumed with the key or with credentials issued from it (see Step 4), revoke the role's sessions as in ai-irp-sts-token-abuse.md.
 
 ```bash
 # Revoke all sessions issued before NOW
@@ -94,6 +94,8 @@ aws iam put-user-policy \
 ```
 
 Replace `CURRENT_UTC_TIMESTAMP` with the current time in ISO 8601 format (e.g., `2024-01-15T14:30:00Z`).
+
+Use a time after the key was disabled. While IncidentContainment (Step 2) is attached it already blocks these sessions; RevokeOldSessions keeps them blocked after IncidentContainment is removed in Step 7.
 
 ## Step 4: Scope the Blast Radius
 
@@ -128,12 +130,47 @@ GROUP BY sourceIPAddress
 ORDER BY call_count DESC;
 ```
 
+**Key Athena query — temporary credentials issued from the key:**
+
+```sql
+SELECT eventTime, eventName, awsRegion, sourceIPAddress, userAgent,
+       recipientAccountId,
+       json_extract_scalar(requestParameters, '$.roleArn') AS role_arn,
+       json_extract_scalar(requestParameters, '$.roleSessionName') AS role_session_name,
+       json_extract_scalar(requestParameters, '$.name') AS federated_user_name,
+       json_extract_scalar(requestParameters, '$.durationSeconds') AS duration_seconds,
+       json_extract_scalar(responseElements, '$.credentials.accessKeyId') AS issued_access_key_id,
+       json_extract_scalar(responseElements, '$.credentials.expiration') AS expiration
+FROM cloudtrail_logs
+WHERE userIdentity.accessKeyId = 'AKIAEXAMPLE'
+  AND eventSource = 'sts.amazonaws.com'
+  AND eventName IN ('GetSessionToken', 'GetFederationToken', 'AssumeRole')
+  AND (errorCode IS NULL OR errorCode = '')
+  AND eventTime > 'COMPROMISE_START_TIME'
+ORDER BY eventTime ASC;
+```
+
+Repeat the queries above with each issued ASIA... key ID.
+
 **Key Athena query — check for persistence mechanisms created:**
 
 ```sql
-SELECT eventTime, eventName, requestParameters, responseElements
+WITH issued AS (
+  SELECT DISTINCT json_extract_scalar(responseElements, '$.credentials.accessKeyId') AS key_id
+  FROM cloudtrail_logs
+  WHERE userIdentity.accessKeyId = 'AKIAEXAMPLE'
+    AND eventSource = 'sts.amazonaws.com'
+    AND eventName IN ('GetSessionToken', 'GetFederationToken', 'AssumeRole')
+    AND (errorCode IS NULL OR errorCode = '')
+    AND eventTime > 'COMPROMISE_START_TIME'
+)
+SELECT eventTime, eventName, userIdentity.arn AS actor_arn,
+       userIdentity.accessKeyId, requestParameters, responseElements
 FROM cloudtrail_logs
-WHERE userIdentity.accessKeyId = 'AKIAEXAMPLE'
+WHERE (userIdentity.accessKeyId = 'AKIAEXAMPLE'
+       OR userIdentity.accessKeyId IN (SELECT key_id FROM issued WHERE key_id IS NOT NULL)
+       OR userIdentity.arn = 'arn:aws:iam::ACCOUNT_ID:user/COMPROMISED_USER'
+       OR userIdentity.sessionContext.sessionIssuer.arn = 'arn:aws:iam::ACCOUNT_ID:user/COMPROMISED_USER')
   AND eventName IN (
     'CreateUser', 'CreateAccessKey', 'CreateRole', 'CreateLoginProfile',
     'AttachUserPolicy', 'AttachRolePolicy', 'PutUserPolicy', 'PutRolePolicy',
@@ -190,9 +227,9 @@ aws lambda delete-function --function-name ATTACKER_FUNCTION --region REGION
 # Create new access key for legitimate user (if still needed)
 aws iam create-access-key --user-name LEGITIMATE_USER
 
-# Remove the containment deny policies
+# Remove the deny-all containment policy
 aws iam delete-user-policy --user-name COMPROMISED_USER --policy-name IncidentContainment
-aws iam delete-user-policy --user-name COMPROMISED_USER --policy-name RevokeOldSessions
+# Keep RevokeOldSessions for at least 36 hours after its timestamp; it does not affect new credentials
 
 # Re-enable console access with new password (force reset)
 aws iam create-login-profile --user-name LEGITIMATE_USER --password-reset-required
