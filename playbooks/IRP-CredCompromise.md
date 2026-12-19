@@ -175,7 +175,7 @@ Whether the activity is confirmed malicious or still under investigation, docume
 | Source IPs and user agents in CloudTrail | Athena query or CloudTrail console (see below) | Distinguishes legitimate vs. unfamiliar usage |
 | GuardDuty findings for the principal | GuardDuty console → filter by resource | May provide additional context on the nature of the activity |
 | IAM Access Analyzer findings | Security Hub or IAM Access Analyzer console | Shows if the principal has external or unused access |
-| Resources created or modified by the principal | CloudTrail filtered by `userIdentity.accessKeyId` | Identifies potential persistence or damage |
+| Resources created or modified by the principal | CloudTrail filtered by `userIdentity.accessKeyId`, plus temporary key IDs issued from it (queries 7–8) | Identifies potential persistence or damage |
 
 **CloudTrail / Athena investigation queries:**
 
@@ -250,8 +250,30 @@ The containment approach depends on the type of credential involved. In all case
 #### If the credential is a long-term IAM user access key:
 
 1. **Deactivate the access key** using the IAM console or CLI. Do not delete it — deactivation preserves the key ID for CloudTrail queries and can be reversed if needed.
-2. **Monitor CloudTrail** for the next 30 minutes to confirm the credential is no longer being used. If you see continued activity from the same `accessKeyId`, the deactivation may not have propagated yet (allow a few minutes) or additional credentials may be in play.
-3. **Note any service disruption** — if legitimate applications were using this key, they will begin failing. Document what breaks so you can address it during recovery.
+2. **Revoke temporary credentials issued from the key.** Anyone holding the key can call `GetSessionToken` or `GetFederationToken` to obtain temporary credentials (access key IDs starting with `ASIA`). These remain valid after the key is deactivated or deleted, for up to 36 hours. After the key is deactivated, attach an inline policy to the IAM user that denies all actions for temporary credentials issued before the current time:
+
+   ```bash
+   aws iam put-user-policy \
+     --user-name COMPROMISED_USER \
+     --policy-name RevokeOldSessions \
+     --policy-document '{
+       "Version": "2012-10-17",
+       "Statement": [{
+         "Effect": "Deny",
+         "Action": "*",
+         "Resource": "*",
+         "Condition": {
+           "DateLessThan": {"aws:TokenIssueTime": "CURRENT_UTC_TIMESTAMP"}
+         }
+       }]
+     }'
+   ```
+
+   Replace `CURRENT_UTC_TIMESTAMP` with the current UTC time in ISO 8601 format (e.g., `2026-06-18T14:30:00Z`), taken after the key deactivation has propagated. The condition key is only present for temporary credentials, so this policy does not affect long-term access keys, including a replacement key issued during recovery.
+
+   This policy does not revoke **role sessions**. Run query 7 in [`resources/athena-queries-credential-compromise.sql`](resources/athena-queries-credential-compromise.sql) to find `AssumeRole` calls made with the key or with credentials issued from it, and revoke each role's sessions as described under "If the credential is a short-term STS token" below, in the account that owns the role.
+3. **Monitor CloudTrail** for the next 30 minutes to confirm the credential is no longer being used. Watch both the original `accessKeyId` and the temporary key IDs found by queries 7 and 8; requests signed with those should now fail with `AccessDenied`. If you see continued successful activity, the change may not have propagated yet (allow a few minutes) or additional credentials may be in play.
+4. **Note any service disruption** — if legitimate applications were using this key, they will begin failing. Document what breaks so you can address it during recovery.
 
 #### If the credential is a console password:
 
@@ -280,7 +302,7 @@ Short-term credentials obtained via AWS STS are associated with an IAM role and 
 
 After taking containment action, verify effectiveness by monitoring CloudTrail for the next 30 minutes for ongoing credential use. Filter by:
 
-- The specific `accessKeyId` (for long-term keys)
+- The specific `accessKeyId` and any temporary key IDs issued from it (for long-term keys)
 - The IAM user name (for console access)
 - The role name and session name (for STS credentials)
 
@@ -292,7 +314,7 @@ If activity continues from the same principal, the threat actor may have establi
 
 #### Lateral movement check:
 
-If the credential had permissions to assume roles in other accounts (cross-account access), check CloudTrail for `AssumeRole` calls to other accounts. If confirmed, repeat containment steps in those accounts.
+If the credential had permissions to assume roles in other accounts (cross-account access), check CloudTrail for `AssumeRole` calls to other accounts made with the key or with temporary credentials issued from it (query 7). If confirmed, revoke those role sessions and repeat containment steps in those accounts.
 
 ### 3.3 Document Containment Actions
 
@@ -391,7 +413,7 @@ Before moving to recovery, confirm that the threat actor's access has been fully
 
 2. **Remove containment controls** once you have confirmed eradication is complete:
    - Remove the deny-all inline or managed policy that was applied during containment
-   - Remove the session revocation policy (if applied)
+   - Leave the session revocation policy (`RevokeOldSessions`) in place for at least 36 hours after its timestamp. It only denies temporary credentials issued before that time, so it does not affect new credentials; removing it earlier re-enables any derived credentials that have not yet expired.
    - Restore security group configurations (if network isolation was applied to associated resources)
 
 3. **Verify applications and services** that depended on the original credential are functioning with the new credential. Update any automation, CI/CD pipelines, or application configurations that referenced the old credential.
@@ -512,6 +534,7 @@ These queries cover:
 - Data access events (S3, DynamoDB, Secrets Manager)
 - Cross-account role assumptions
 - Error events (reconnaissance and permission testing indicators)
+- Temporary credentials and role sessions issued from the key, and activity using them
 
 ---
 

@@ -14,7 +14,7 @@
 
 ## Overview
 
-STS temporary credential abuse occurs when an attacker obtains or manipulates AWS Security Token Service (STS) temporary credentials to access AWS resources without authorization. Unlike long-term credential compromise, STS abuse often involves role chaining — where an attacker assumes one role, then uses that session to assume additional roles across accounts, escalating privileges at each hop. Common vectors include theft of temporary credentials from EC2 instance metadata (particularly via IMDSv1), confused deputy attacks exploiting overly permissive role trust policies, and abuse of AssumeRoleWithSAML or AssumeRoleWithWebIdentity tokens. The ephemeral nature of STS tokens (default 1 hour, maximum 12 hours) creates urgency but also limits the window of exposure if detected quickly.
+STS temporary credential abuse occurs when an attacker obtains or manipulates AWS Security Token Service (STS) temporary credentials to access AWS resources without authorization. Unlike long-term credential compromise, STS abuse often involves role chaining — where an attacker assumes one role, then uses that session to assume additional roles across accounts, escalating privileges at each hop. Common vectors include theft of temporary credentials from EC2 instance metadata (particularly via IMDSv1), confused deputy attacks exploiting overly permissive role trust policies, and abuse of AssumeRoleWithSAML or AssumeRoleWithWebIdentity tokens. The ephemeral nature of STS tokens (role sessions: default 1 hour, maximum 12 hours; GetSessionToken and GetFederationToken credentials: default 12 hours, maximum 36 hours) creates urgency but also limits the window of exposure if detected quickly.
 
 ### Out of Scope
 
