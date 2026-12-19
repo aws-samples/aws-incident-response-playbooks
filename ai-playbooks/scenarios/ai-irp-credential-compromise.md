@@ -172,12 +172,54 @@ WHERE (userIdentity.accessKeyId = 'AKIAEXAMPLE'
        OR userIdentity.arn = 'arn:aws:iam::ACCOUNT_ID:user/COMPROMISED_USER'
        OR userIdentity.sessionContext.sessionIssuer.arn = 'arn:aws:iam::ACCOUNT_ID:user/COMPROMISED_USER')
   AND eventName IN (
-    'CreateUser', 'CreateAccessKey', 'CreateRole', 'CreateLoginProfile',
-    'AttachUserPolicy', 'AttachRolePolicy', 'PutUserPolicy', 'PutRolePolicy',
-    'CreateFunction', 'UpdateFunctionCode', 'RunInstances'
+    -- users and credentials
+    'CreateUser', 'CreateAccessKey', 'UpdateAccessKey',
+    'CreateLoginProfile', 'UpdateLoginProfile',
+    'CreateVirtualMFADevice', 'EnableMFADevice', 'DeactivateMFADevice',
+    'CreateServiceSpecificCredential', 'UploadSSHPublicKey', 'UploadSigningCertificate',
+    -- permissions
+    'AttachUserPolicy', 'PutUserPolicy', 'AttachRolePolicy', 'PutRolePolicy',
+    'CreateGroup', 'AddUserToGroup', 'AttachGroupPolicy', 'PutGroupPolicy',
+    'CreatePolicy', 'CreatePolicyVersion', 'SetDefaultPolicyVersion',
+    'DeleteUserPermissionsBoundary', 'DeleteRolePermissionsBoundary',
+    'PutUserPermissionsBoundary', 'PutRolePermissionsBoundary',
+    -- roles and trust
+    'CreateRole', 'UpdateAssumeRolePolicy', 'UpdateRole',
+    'CreateInstanceProfile', 'AddRoleToInstanceProfile',
+    -- identity providers
+    'CreateSAMLProvider', 'UpdateSAMLProvider',
+    'CreateOpenIDConnectProvider', 'AddClientIDToOpenIDConnectProvider',
+    'UpdateOpenIDConnectProviderThumbprint',
+    -- compute, resource policies and logging
+    'CreateFunction', 'UpdateFunctionCode', 'AddPermission',
+    'CreateEventSourceMapping', 'PutBucketPolicy',
+    'CreateTrail', 'StopLogging', 'DeleteTrail',
+    'RunInstances'
   )
 ORDER BY eventTime ASC;
 ```
+
+**Key Athena query — all identity changes in the account:**
+
+```sql
+SELECT userIdentity.arn AS actor_arn, userIdentity.type AS actor_type,
+       recipientAccountId, awsRegion, eventSource, eventName,
+       COUNT(*) AS call_count,
+       MIN(eventTime) AS first_seen, MAX(eventTime) AS last_seen,
+       array_agg(DISTINCT sourceIPAddress) AS source_ips
+FROM cloudtrail_logs
+WHERE eventSource IN ('iam.amazonaws.com', 'sso.amazonaws.com',
+                      'sso-directory.amazonaws.com', 'identitystore.amazonaws.com',
+                      'organizations.amazonaws.com', 'rolesanywhere.amazonaws.com')
+  AND NOT regexp_like(eventName, '^(Get|List|Describe|Generate|Simulate|Search)')
+  AND (errorCode IS NULL OR errorCode = '')
+  AND eventTime > 'COMPROMISE_START_TIME'
+GROUP BY userIdentity.arn, userIdentity.type, recipientAccountId, awsRegion,
+         eventSource, eventName
+ORDER BY first_seen ASC;
+```
+
+For each new principal it shows, repeat the queries above with that principal's key IDs.
 
 ## Step 5: Check for Persistence
 
@@ -193,10 +235,37 @@ aws iam list-users --query "Users[?CreateDate>='COMPROMISE_TIME']"
 # Check for new roles with suspicious trust policies
 aws iam list-roles --query "Roles[?CreateDate>='COMPROMISE_TIME']"
 
+# list-roles by CreateDate misses existing roles whose trust policy was changed;
+# use the Step 4 query and IAM Access Analyzer for those
+aws accessanalyzer list-findings-v2 --analyzer-arn ANALYZER_ARN \
+  --filter '{"resourceType": {"eq": ["AWS::IAM::Role"]}, "status": {"eq": ["ACTIVE"]}}'
+
+# Check for new identity providers (federation backdoors)
+aws iam list-saml-providers
+aws iam list-open-id-connect-providers
+
+# IAM Roles Anywhere trust anchors (Regional)
+aws rolesanywhere list-trust-anchors --region REGION
+
+# Customer managed policies with a new version since the compromise
+aws iam list-policies --scope Local --query "Policies[?UpdateDate>='COMPROMISE_TIME']"
+
+# Credential report: keys, passwords and MFA on every user
+aws iam generate-credential-report && aws iam get-credential-report
+
 # Check for Lambda functions (common persistence mechanism)
 aws lambda list-functions --region us-east-1 \
   --query "Functions[?LastModified>='COMPROMISE_TIME']"
 ```
+
+**Contain attacker-created or attacker-changed identities:**
+
+> ⚠️ **Requires user confirmation before executing.**
+
+- For each user the attacker created or changed (new user, reset password, new MFA device, reactivated key), apply Steps 2–3 to that user, then repeat the Step 4 queries with its key IDs.
+- For each role the attacker created or whose trust policy changed, save the trust policy first: `aws iam get-role --role-name ROLE --query 'Role.AssumeRolePolicyDocument'`.
+  - Attacker-created role: attach the `IncidentContainment` deny-all inline policy from Step 2 to it (`aws iam put-role-policy`).
+  - Existing role: restore the known-good trust policy with `aws iam update-assume-role-policy`, then revoke its sessions as in `ai-irp-sts-token-abuse.md`. Fix the trust policy first, or the attacker can assume the role again.
 
 ## Step 6: Eradicate
 
@@ -208,16 +277,34 @@ Remove everything the attacker created. Present each deletion individually for a
 # Delete attacker-created access keys
 aws iam delete-access-key --access-key-id ATTACKER_KEY --user-name ATTACKER_USER
 
-# Delete attacker-created users
+# Delete attacker-created users: remove everything attached, then delete
+aws iam delete-login-profile --user-name ATTACKER_CREATED_USER
+aws iam list-access-keys --user-name ATTACKER_CREATED_USER                    # delete-access-key for each
+aws iam list-signing-certificates --user-name ATTACKER_CREATED_USER           # delete-signing-certificate for each
+aws iam list-ssh-public-keys --user-name ATTACKER_CREATED_USER                # delete-ssh-public-key for each
+aws iam list-service-specific-credentials --user-name ATTACKER_CREATED_USER   # delete-service-specific-credential for each
+aws iam list-mfa-devices --user-name ATTACKER_CREATED_USER                    # deactivate-mfa-device, then delete-virtual-mfa-device
+aws iam list-user-policies --user-name ATTACKER_CREATED_USER                  # delete-user-policy for each
+aws iam list-attached-user-policies --user-name ATTACKER_CREATED_USER         # detach-user-policy for each
+aws iam list-groups-for-user --user-name ATTACKER_CREATED_USER                # remove-user-from-group for each
 aws iam delete-user --user-name ATTACKER_CREATED_USER
 
-# Delete attacker-created roles (remove policies first)
-aws iam detach-role-policy --role-name ATTACKER_ROLE --policy-arn POLICY_ARN
+# Delete attacker-created roles: keep the IncidentContainment deny until last
+# (for a role that existed before the incident, restore its trust policy instead of deleting it)
+aws iam list-instance-profiles-for-role --role-name ATTACKER_ROLE     # remove-role-from-instance-profile for each
+aws iam list-attached-role-policies --role-name ATTACKER_ROLE         # detach-role-policy for each
+aws iam list-role-policies --role-name ATTACKER_ROLE                  # delete-role-policy for each, IncidentContainment last
 aws iam delete-role --role-name ATTACKER_ROLE
+
+# Restore a customer managed policy the attacker gave a new default version
+aws iam set-default-policy-version --policy-arn POLICY_ARN --version-id PREVIOUS_VERSION
+aws iam delete-policy-version --policy-arn POLICY_ARN --version-id ATTACKER_VERSION
 
 # Delete unauthorized Lambda functions
 aws lambda delete-function --function-name ATTACKER_FUNCTION --region REGION
 ```
+
+For an identity provider the attacker created: contain the roles that trust it first, then `aws iam delete-saml-provider` / `delete-open-id-connect-provider`.
 
 ## Step 7: Recover
 
@@ -250,7 +337,8 @@ aws iam create-login-profile --user-name LEGITIMATE_USER --password-reset-requir
 - Evidence of data exfiltration (S3 GetObject, RDS snapshots shared) → Legal notification
 - Attacker modified CloudTrail or GuardDuty → Assume full account compromise
 - Credential was for a service account with broad permissions → Assume worst case
+- Attacker created or changed an identity provider, enabled IAM Identity Center, or changed AWS Organizations → P1. Follow `IRP-FederatedAccessAbuse.md` / `IRP-IdentityCenterCompromise.md` (there is no AI scenario for these yet).
 
 ## Reference
 
-Full human playbook: `IRP-CredentialCompromise.md`
+Full human playbook: `IRP-CredCompromise.md`

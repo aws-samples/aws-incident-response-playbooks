@@ -41,6 +41,13 @@ This playbook does **not** cover:
 | CloudTrail | `eventName: CreateAccessKey` (for unexpected principals) | — |
 | CloudTrail | `eventName: ConsoleLogin` (from unusual sourceIP/userAgent) | — |
 | CloudTrail | `eventName: GetCallerIdentity` (reconnaissance indicator) | — |
+| CloudTrail | `eventName: UpdateAssumeRolePolicy`, `CreateRole` (trust policy naming another account, a `Federated` principal, or `rolesanywhere.amazonaws.com`) | — |
+| CloudTrail | `eventName: CreateSAMLProvider`, `UpdateSAMLProvider`, `CreateOpenIDConnectProvider`, `AddClientIDToOpenIDConnectProvider` | — |
+| CloudTrail | `eventName: CreateUser`, `CreateLoginProfile`, `UpdateLoginProfile`, `UpdateAccessKey`, `EnableMFADevice`, `CreateServiceSpecificCredential` (for unexpected principals) | — |
+| CloudTrail | `eventName: CreatePolicyVersion`, `SetDefaultPolicyVersion`, `AddUserToGroup`, `AttachGroupPolicy`, `PutGroupPolicy`, `DeleteUserPermissionsBoundary`, `DeleteRolePermissionsBoundary`, `UpdateRole` | — |
+| CloudTrail | `eventSource: rolesanywhere.amazonaws.com` (trust anchor or profile created or changed) | — |
+| CloudTrail | `eventName: StartSSO` (IAM Identity Center enabled where it was not in use) | — |
+| CloudTrail | `eventSource: organizations.amazonaws.com`, `eventName: CreateAccount`, `InviteAccountToOrganization`, `LeaveOrganization`, `RegisterDelegatedAdministrator`, `AttachPolicy`, `DetachPolicy`, `UpdatePolicy` (management or delegated administrator account) | — |
 | Third-Party | GitHub/GitLab secret scanning alerts | HIGH |
 | Third-Party | SIEM correlation: impossible travel, credential stuffing patterns | MEDIUM |
 
@@ -153,7 +160,7 @@ Not every alert is a confirmed compromise. The purpose of triage is to quickly d
 - [ ] Is the credential still active? (`aws iam get-access-key-last-used` or credential report)
 - [ ] Is there evidence the credential has been used from an unfamiliar source? (Unusual IPs, user agents, geographic locations)
 - [ ] Are production workloads or sensitive data accessible with this credential?
-- [ ] Could persistence mechanisms have been created? (New access keys, roles, users, Lambda functions)
+- [ ] Could persistence mechanisms have been created? (New or reactivated access keys, console passwords, MFA devices, IAM users, roles or role trust-policy changes, SAML/OIDC identity providers, IAM Roles Anywhere trust anchors, service-specific credentials (including Amazon Bedrock API keys), group or managed-policy-version changes, IAM Identity Center enablement or AWS Organizations changes, Lambda functions)
 
 **If the credential has admin-level permissions AND evidence of unauthorized use → P1 immediately.**
 **If the activity is anomalous but could be legitimate → investigate further before containment (avoid unnecessary disruption).**
@@ -175,7 +182,7 @@ Whether the activity is confirmed malicious or still under investigation, docume
 | Source IPs and user agents in CloudTrail | Athena query or CloudTrail console (see below) | Distinguishes legitimate vs. unfamiliar usage |
 | GuardDuty findings for the principal | GuardDuty console → filter by resource | May provide additional context on the nature of the activity |
 | IAM Access Analyzer findings | Security Hub or IAM Access Analyzer console | Shows if the principal has external or unused access |
-| Resources created or modified by the principal | CloudTrail filtered by `userIdentity.accessKeyId`, plus temporary key IDs issued from it (queries 7–8) | Identifies potential persistence or damage |
+| Resources created or modified by the principal | CloudTrail filtered by `userIdentity.accessKeyId`, plus temporary key IDs issued from it (queries 7–8), and identity changes by any principal in the account (query 9) | Identifies potential persistence or damage |
 
 **CloudTrail / Athena investigation queries:**
 
@@ -298,6 +305,31 @@ Short-term credentials obtained via AWS STS are associated with an IAM role and 
 
 > ⚠️ Steps 1 and 2 will stop **all users** from using credentials obtained by assuming the role, including legitimate users and applications. Coordinate with the Application Owner before taking these actions.
 
+#### If the threat actor created or modified identities:
+
+Queries 3, 9, 10, 11 and 12 in [`resources/athena-queries-credential-compromise.sql`](resources/athena-queries-credential-compromise.sql) list the IAM users, credentials, roles, trust policies, identity providers and IAM Roles Anywhere trust anchors that were created or changed during the incident window. Contain each one now, and record its configuration before you change it. Delete it during eradication ([Section 4.2](#42-remove-credential-based-persistence)). Repeat this in every account the threat actor reached.
+
+> ⚠️ Confirm each change is unauthorized before you act. Query 9 shows who made it. A legitimate change by another administrator in the same window is common.
+
+1. **New IAM users, and credentials added to existing users.** Treat each new user as another compromised credential and apply the long-term key and console password steps above to it: deactivate its access keys and service-specific credentials, attach the deny-all inline policy, and attach the `RevokeOldSessions` policy (long-term key step 2 above) so that temporary credentials issued from its keys stop working. Then re-run queries 1–8 with its key IDs to find what it did. If the threat actor reset an existing user's password (`UpdateLoginProfile`), registered an MFA device on it, or reactivated one of its keys (`UpdateAccessKey`), contain that user the same way and agree the change with its owner.
+
+2. **Roles the threat actor created, and existing roles whose trust policy changed.** Save the current trust policy as evidence:
+
+   ```bash
+   aws iam get-role --role-name ROLE_NAME --query 'Role.AssumeRolePolicyDocument'
+   ```
+
+   - *Role created by the threat actor:* attach a deny-all inline policy (for example `IncidentContainment`). The policy is evaluated on every request, so it blocks existing sessions as well as new ones.
+   - To see what was done through the role, find its sessions from `AssumeRole` events whose `roleArn` is the role ARN (see the query 7 notes), then trace the issued key IDs as in query 8.
+   - *Existing role with a modified trust policy:* restore the known-good trust policy with `aws iam update-assume-role-policy`, **then** revoke the role's sessions as described under "If the credential is a short-term STS token" above. Fix the trust policy first: if you revoke sessions while the trust policy still allows the threat actor, they can assume the role again straight away.
+   - If the threat actor also raised the role's maximum session duration (`UpdateRole`), set it back.
+
+3. **SAML or OIDC identity providers created or changed.** A provider gives access only through roles that trust it. Use query 10 (`trusts_identity_provider`) and query 12 to find those roles and their sessions. Contain each role as in step 2. Then delete a provider the threat actor created, or revert a legitimate one (restore its SAML metadata, or remove the threat actor's OIDC client ID with `aws iam remove-client-id-from-open-id-connect-provider`). [IRP-FederatedAccessAbuse §3.2 Step 4](IRP-FederatedAccessAbuse.md#32-containment-actions) has the decision tree. Treat a provider created without authorization as P1.
+
+4. **IAM Roles Anywhere trust anchors or profiles created or changed.** Disable them in the Region where the trust anchor exists (`--region`) with `aws rolesanywhere disable-trust-anchor --trust-anchor-id ID` and `aws rolesanywhere disable-profile --profile-id ID`, and revoke sessions on the roles that trust `rolesanywhere.amazonaws.com`.
+
+5. **IAM Identity Center or AWS Organizations changes** (`StartSSO`, or any write call on `sso.amazonaws.com`, `identitystore.amazonaws.com` or `organizations.amazonaws.com` in query 9). Treat these as P1 and continue with [IRP-IdentityCenterCompromise](IRP-IdentityCenterCompromise.md). For Organizations changes (new or invited accounts, SCP changes, delegated administrators), engage AWS ([Section 2.4](#24-getting-help-from-aws)).
+
 #### For all credential types — verify containment:
 
 After taking containment action, verify effectiveness by monitoring CloudTrail for the next 30 minutes for ongoing credential use. Filter by:
@@ -306,15 +338,11 @@ After taking containment action, verify effectiveness by monitoring CloudTrail f
 - The IAM user name (for console access)
 - The role name and session name (for STS credentials)
 
-If activity continues from the same principal, the threat actor may have established persistence through additional credentials. Check for:
-
-- Additional access keys created on the same or other users
-- New IAM roles with trust policies allowing assumption from external accounts
-- Lambda functions or other compute resources with attached roles
+If activity continues, the threat actor may have other access paths. Run queries 3 and 9 and follow "If the threat actor created or modified identities" above. If Lambda functions or other compute resources with attached roles were created, see the **Beyond credentials** note in Section 4.2.
 
 #### Lateral movement check:
 
-If the credential had permissions to assume roles in other accounts (cross-account access), check CloudTrail for `AssumeRole` calls to other accounts made with the key or with temporary credentials issued from it (query 7). If confirmed, revoke those role sessions and repeat containment steps in those accounts.
+If the credential had permissions to assume roles in other accounts (cross-account access), check CloudTrail for `AssumeRole` calls to other accounts made with the key or with temporary credentials issued from it (query 7). If confirmed, revoke those role sessions and repeat containment steps in those accounts. Run queries 3 and 9 in those accounts too, and contain what they find as above.
 
 ### 3.3 Document Containment Actions
 
@@ -371,6 +399,42 @@ When a credential is compromised, threat actors commonly create additional crede
 - [ ] Modified trust policies on existing roles (adding external principals the threat actor controls)
 - [ ] Unauthorized IAM policies attached to existing users or roles (escalating permissions beyond what was originally granted)
 - [ ] Modified permission boundaries or SCPs (weakening guardrails)
+- [ ] Access keys the threat actor reactivated (`UpdateAccessKey` with status `Active`)
+- [ ] Console passwords set or reset (`CreateLoginProfile`, `UpdateLoginProfile`) and MFA devices registered (`EnableMFADevice`) on any user
+- [ ] Service-specific credentials (including Amazon Bedrock long-term API keys and CodeCommit Git credentials), SSH public keys and signing certificates added to any user
+- [ ] Group changes (`CreateGroup`, `AddUserToGroup`, `AttachGroupPolicy`, `PutGroupPolicy`)
+- [ ] New default versions of customer managed policies (`CreatePolicyVersion`, `SetDefaultPolicyVersion`). Restore the previous default with `aws iam set-default-policy-version`, then delete the threat actor's version. Detaching the policy is not enough, because other principals use it.
+- [ ] Role maximum session duration changes (`UpdateRole`)
+- [ ] SAML/OIDC identity providers created or changed, and every role whose trust policy names them (see [IRP-FederatedAccessAbuse](IRP-FederatedAccessAbuse.md#42-remove-persistence-mechanisms) §4.2)
+- [ ] IAM Roles Anywhere trust anchors and profiles, and roles that trust `rolesanywhere.amazonaws.com`
+- [ ] Instance profiles created or changed (`CreateInstanceProfile`, `AddRoleToInstanceProfile`)
+- [ ] The same review in every other account the threat actor reached (re-run queries 3, 9, 10, 11 and 12 there)
+
+**Removing threat-actor-created users and roles.** The CLI does not remove attached items for you; `delete-user` and `delete-role` fail until they are gone. For a role that existed before the incident, restore its trust policy and remove the threat actor's policies instead of deleting it.
+
+```bash
+# User: remove everything attached, then delete
+aws iam delete-login-profile --user-name USER
+aws iam list-access-keys --user-name USER                    # delete-access-key for each
+aws iam list-signing-certificates --user-name USER           # delete-signing-certificate for each
+aws iam list-ssh-public-keys --user-name USER                # delete-ssh-public-key for each
+aws iam list-service-specific-credentials --user-name USER   # delete-service-specific-credential for each
+aws iam list-mfa-devices --user-name USER                    # deactivate-mfa-device, then delete-virtual-mfa-device
+aws iam list-user-policies --user-name USER                  # delete-user-policy for each
+aws iam list-attached-user-policies --user-name USER         # detach-user-policy for each
+aws iam list-groups-for-user --user-name USER                # remove-user-from-group for each
+aws iam delete-user --user-name USER
+
+# Role: keep the IncidentContainment deny until last
+aws iam list-instance-profiles-for-role --role-name ROLE     # remove-role-from-instance-profile for each
+aws iam list-attached-role-policies --role-name ROLE         # detach-role-policy for each
+aws iam list-role-policies --role-name ROLE                  # delete-role-policy for each, IncidentContainment last
+aws iam delete-role --role-name ROLE
+```
+
+Delete a threat-actor-created identity provider only after every role that trusts it is contained: `aws iam delete-saml-provider` or `aws iam delete-open-id-connect-provider`.
+
+> 📖 **Reference:** [Remove or deactivate an IAM user (AWS CLI)](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_remove.html#id_users_deleting_cli) and [Delete roles or instance profiles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage_delete.html) give the deletion order.
 
 **Rotate accessed secrets:**
 
@@ -391,6 +455,17 @@ Before moving to recovery, confirm that the threat actor's access has been fully
 - [ ] All accessed secrets and credentials have been rotated
 - [ ] No unauthorized resources remain in affected accounts
 - [ ] SCPs, resource policies, and trust policies have been reviewed and confirmed unmodified (or reverted)
+- [ ] IAM Access Analyzer shows no active external-access findings on IAM roles that you cannot explain:
+
+  ```bash
+  aws accessanalyzer list-findings-v2 --analyzer-arn ANALYZER_ARN \
+    --filter '{"resourceType": {"eq": ["AWS::IAM::Role"]}, "status": {"eq": ["ACTIVE"]}}'
+  ```
+
+  An organization-level analyzer does not report trust between accounts in the same organization; review those trust policies with query 10.
+- [ ] `aws iam list-saml-providers` and `aws iam list-open-id-connect-providers` return only known providers
+- [ ] A fresh credential report shows no unexpected users, access keys, passwords or MFA devices
+- [ ] If you keep an IAM baseline, `aws iam get-account-authorization-details` matches it
 - [ ] GuardDuty shows no new findings related to the threat actor's activity
 
 > 🤖 **Automation opportunity:** AWS Config rules with auto-remediation can detect and alert on unauthorized IAM changes. Consider rules like `iam-user-no-policies-check`, `iam-root-access-key-check`, and custom rules for trust policy modifications.
@@ -530,11 +605,14 @@ These queries cover:
 
 - All API activity for a specific access key
 - Source IP and user agent analysis (distinguishing legitimate vs. unauthorized usage)
-- Persistence detection (IAM mutations, role creation, policy changes)
+- Persistence detection by the principal under investigation (users, credentials, policies, roles, trust policies, identity providers)
 - Data access events (S3, DynamoDB, Secrets Manager)
 - Cross-account role assumptions
 - Error events (reconnaissance and permission testing indicators)
 - Temporary credentials and role sessions issued from the key, and activity using them
+- Account-wide identity changes by any principal (query 9)
+- Role trust policies created or changed, with trusted parties extracted (query 10)
+- SAML/OIDC provider changes, and role sessions created through a provider (queries 11–12)
 
 ---
 
@@ -566,10 +644,14 @@ See [Regulatory Context](../REGULATORY_CONTEXT.md) for the full notification obl
 - [IAM Best Practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
 - [IAM Access Analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html)
 - [Revoking IAM Role Temporary Security Credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html)
+- [Remove or deactivate an IAM user](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_users_remove.html)
+- [Delete roles or instance profiles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_manage_delete.html)
+- [IAM Access Analyzer — IAM role findings](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-resources.html)
 - [Amazon GuardDuty IAM Finding Types](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html)
 - [Amazon Detective Investigation Guide](https://docs.aws.amazon.com/detective/latest/userguide/investigation-about.html)
 - [AWS CIRT Incident Response Workshops](https://aws.amazon.com/blogs/security/aws-cirt-announces-the-release-of-five-publicly-available-workshops/)
 - [GitHub Secret Scanning](https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning)
+- [Threat Technique Catalog for AWS — Persistence (TA0003)](https://aws-samples.github.io/threat-technique-catalog-for-aws/Tactics/TA0003.html)
 - [Threat Technique Catalog for AWS](https://aws-samples.github.io/threat-technique-catalog-for-aws/)
 
 ---

@@ -20,7 +20,7 @@ Federated access abuse occurs when an unauthorized party compromises an external
 
 This playbook does **not** cover:
 
-- **Direct IAM credential compromise (access keys, console passwords)** — If the compromise involves stolen long-term AWS credentials rather than federated access, see [IRP-CredCompromise](IRP-CredCompromise.md).
+- **Direct IAM credential compromise (access keys, console passwords)** — If the compromise involves stolen long-term AWS credentials rather than federated access, see [IRP-CredCompromise](IRP-CredCompromise.md). If a stolen IAM credential was used to create or change a SAML/OIDC provider, start with [IRP-CredCompromise](IRP-CredCompromise.md#if-the-threat-actor-created-or-modified-identities) and use [§3.2 Step 4](#32-containment-actions) and [§4.2](#42-remove-persistence-mechanisms) of this playbook for the provider and the roles that trust it.
 - **AWS Identity Center (SSO) compromise** — If the compromise targets Identity Center permission sets or the Identity Center identity store directly, see [IRP-IdentityCenterCompromise](IRP-IdentityCenterCompromise.md).
 - **STS token abuse without IdP compromise** — If the vector is AssumeRole chain abuse or session token manipulation without an upstream IdP compromise, see [IRP-STSTokenAbuse](IRP-STSTokenAbuse.md).
 - **IdP platform investigation and remediation** — This playbook coordinates with the identity team but does not detail Okta/Entra ID/Google Workspace forensics or remediation. That is owned by the identity/IT security team.
