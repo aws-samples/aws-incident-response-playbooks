@@ -1,7 +1,7 @@
 # IRP-CredCompromise: IAM Credential Compromise
 
-> **Playbook Version:** 2.0
-> **Last Reviewed:** 2026-06-18
+> **Playbook Version:** 2.1
+> **Last Reviewed:** 2026-12-21
 > **Status:** `Active`
 > **NIST Framework:** SP 800-61r3 (CSF 2.0 Community Profile)
 > **Related Playbooks:** [IRP-STSTokenAbuse](IRP-STSTokenAbuse.md) | [IRP-IdentityCenterCompromise](IRP-IdentityCenterCompromise.md) | [IRP-FederatedAccessAbuse](IRP-FederatedAccessAbuse.md) | [IRP-Ransomware](IRP-Ransomware.md)
@@ -48,6 +48,7 @@ This playbook does **not** cover:
 | CloudTrail | `eventSource: rolesanywhere.amazonaws.com` (trust anchor or profile created or changed) | — |
 | CloudTrail | `eventName: StartSSO` (IAM Identity Center enabled where it was not in use) | — |
 | CloudTrail | `eventSource: organizations.amazonaws.com`, `eventName: CreateAccount`, `InviteAccountToOrganization`, `LeaveOrganization`, `RegisterDelegatedAdministrator`, `AttachPolicy`, `DetachPolicy`, `UpdatePolicy` (management or delegated administrator account) | — |
+| CloudTrail | `eventSource: support.amazonaws.com`, `eventName: ResolveCase` (AWS Support case closed by an unexpected principal, which can hide AWS compromise notices; see [T1098.A001](https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.A001.html)) | — |
 | Third-Party | GitHub/GitLab secret scanning alerts | HIGH |
 | Third-Party | SIEM correlation: impossible travel, credential stuffing patterns | MEDIUM |
 
@@ -388,7 +389,7 @@ Use the evidence documented in Part 2 to determine:
 
 > `[IR Lead]` coordinates. `[Account Owner]` approves changes to production resources.
 
-When a credential is compromised, threat actors commonly create additional credentials or access paths that survive deactivation of the original credential. This section focuses on identifying and removing credential-based persistence. If the threat actor also created other resources (EC2 instances, Lambda functions, modified resource policies, etc.), refer to the eradication section of the relevant playbook for that resource type — for example, [IRP-EC2Compromise](IRP-EC2Compromise.md) (Coming Soon) for unauthorized compute resources.
+When a credential is compromised, threat actors commonly create additional credentials or access paths that survive deactivation of the original credential. This section focuses on identifying and removing credential-based persistence. If the threat actor also created other resources (EC2 instances, Lambda functions, modified resource policies, etc.), refer to the eradication section of the relevant playbook for that resource type. For unauthorized compute resources, and compute persistence such as EC2 key pairs (`CreateKeyPair`, `ImportKeyPair`) and EC2 Instance Connect keys (`SendSSHPublicKey`), use the AI scenario [ai-irp-ec2-compromise](../ai-playbooks/scenarios/ai-irp-ec2-compromise.md) until an EC2 compromise playbook is published.
 
 **Identify and remove unauthorized credentials:**
 
@@ -597,7 +598,7 @@ Use this incident to improve this playbook. Do not wait for the next scheduled r
 
 ## Appendix A — Investigation Resources
 
-For detailed Athena queries, GuardDuty CLI commands, and IAM Access Analyzer investigation commands relevant to credential compromise investigations, see:
+For detailed Athena queries relevant to credential compromise investigations, see:
 
 📁 [`resources/athena-queries-credential-compromise.sql`](resources/athena-queries-credential-compromise.sql)
 
@@ -662,3 +663,4 @@ See [Regulatory Context](../REGULATORY_CONTEXT.md) for the full notification obl
 |---|---|---|---|
 | 1.0 | 2020-10-01 | AWS | Initial release |
 | 2.0 | 2026-06-18 | AWS CIRT | Full rewrite: NIST r3 alignment, template standardization, added IAM Access Analyzer, Identity Center references, AWS Security IR service, separated eradication and recovery phases, moved Athena queries to resources folder |
+| 2.1 | 2026-12-21 | AWS CIRT | Temporary credentials derived from a stolen access key (issue #18): `RevokeOldSessions` deny after key deactivation, queries 7–8 to trace issued credentials and role sessions, deny kept for 36 hours. Persistence created with compromised credentials (issue #26): finding types and triage for users, credentials, roles and trust policies, identity providers, IAM Roles Anywhere, IAM Identity Center, AWS Organizations and AWS Support case closure; containment of identities the threat actor created or changed; user and role deletion order; IAM Access Analyzer and baseline validation; queries 9–12; compute persistence pointer to the EC2 AI scenario; Appendix A intro corrected |

@@ -1,7 +1,7 @@
 # IRP-FederatedAccessAbuse: Federated Access Abuse (BEC / IdP Compromise)
 
-> **Playbook Version:** 2.0
-> **Last Reviewed:** 2026-06-25
+> **Playbook Version:** 2.1
+> **Last Reviewed:** 2026-12-21
 > **Status:** `Active`
 > **NIST Framework:** SP 800-61r3 (CSF 2.0 Community Profile)
 > **Related Playbooks:** [IRP-CredCompromise](IRP-CredCompromise.md) | [IRP-IdentityCenterCompromise](IRP-IdentityCenterCompromise.md) | [IRP-STSTokenAbuse](IRP-STSTokenAbuse.md) | [IRP-Ransomware](IRP-Ransomware.md)
@@ -504,8 +504,11 @@ When a federated session is compromised, threat actors commonly create additiona
 - [ ] Unauthorized EventBridge rules (threat actor may disable alerting)
 - [ ] Modified CloudTrail configurations (trails disabled, event selectors modified)
 
+`delete-user` and `delete-role` fail until everything attached to the user or role is removed. Run the full deletion sequence in [IRP-CredCompromise §4.2](IRP-CredCompromise.md#42-remove-credential-based-persistence) ("Removing threat-actor-created users and roles") first; the `delete-user` and `delete-role` calls below are its last steps.
+
 ```bash
 # Delete unauthorized IAM users created during compromised sessions
+# (after the user deletion sequence in IRP-CredCompromise §4.2)
 aws iam delete-user --user-name UNAUTHORIZED_USER
 
 # Delete unauthorized access keys
@@ -514,6 +517,7 @@ aws iam delete-access-key \
   --access-key-id AKID_CREATED_BY_THREAT_ACTOR
 
 # Delete unauthorized IAM roles (threat actor may create non-federated backdoor roles)
+# (after the role deletion sequence in IRP-CredCompromise §4.2)
 aws iam delete-role --role-name UNAUTHORIZED_BACKDOOR_ROLE
 
 # Remove unauthorized policies attached during the incident
@@ -1073,3 +1077,4 @@ Application → OIDC IdP → ID Token → AWS STS (AssumeRoleWithWebIdentity) �
 |---|---|---|---|
 | 1.0 | 2026-05-28 | AWS CIRT | Initial release |
 | 2.0 | 2026-06-25 | AWS CIRT | Full rewrite: aligned with PR2 template conventions, American spelling, separated eradicate/recover phases, moved Athena queries to resources folder, added workshop references and TTC metrics, added Well-Architected references, removed FUD language |
+| 2.1 | 2026-12-21 | AWS CIRT | Persistence created with compromised credentials (issue #26): Out of Scope cross-reference to IRP-CredCompromise for providers created or changed with a stolen IAM credential; §4.2 user and role deletion points to the full deletion sequence in IRP-CredCompromise; companion query 5 uses the same provider event list as query 3 |

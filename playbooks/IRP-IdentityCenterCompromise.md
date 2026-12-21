@@ -1,7 +1,7 @@
 # IRP-IdentityCenterCompromise: AWS Identity Center (SSO) Compromise
 
-> **Playbook Version:** 2.0
-> **Last Reviewed:** 2026-06-28
+> **Playbook Version:** 2.1
+> **Last Reviewed:** 2026-12-21
 > **Status:** `Active`
 > **NIST Framework:** SP 800-61r3 (CSF 2.0 Community Profile)
 > **Related Playbooks:** [IRP-CredCompromise](IRP-CredCompromise.md) | [IRP-FederatedAccessAbuse](IRP-FederatedAccessAbuse.md) | [IRP-STSTokenAbuse](IRP-STSTokenAbuse.md)
@@ -888,3 +888,4 @@ See [Regulatory Context](../REGULATORY_CONTEXT.md) for the full notification obl
 |---|---|---|---|
 | 1.0 | 2026-05-28 | AWS CIRT | Initial release |
 | 2.0 | 2026-06-28 | AWS CIRT | Aligned to FederatedAccessAbuse conventions: added Well-Architected references (SEC10-BP01, BP04, BP05, BP06), separated Eradicate/Recover phases, added TTC technique references, extracted Athena queries to companion SQL file, added "Why It Matters" to metrics, added workshop links and game day resources |
+| 2.1 | 2026-12-21 | AWS CIRT | Persistence created with compromised credentials (issue #26): Out of Scope cross-reference to IRP-CredCompromise when a stolen IAM credential enabled or changed IAM Identity Center; `StartSSO` added to Applicable Finding Types |
