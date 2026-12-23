@@ -461,4 +461,3 @@ Use the AWS Ground Station digital twin to validate that your scheduling and con
 | 1.1 | 2026-06-25 | Harshvardhan Chunawala | Initial release |
 | 1.2 | 2026-07-14 | Harshvardhan Chunawala | Corrected detection signal mappings and CloudWatch CLI syntax |
 | 1.3 | 2026-07-15 | Harshvardhan Chunawala | Expanded Overview with supporting AWS guidance |
-

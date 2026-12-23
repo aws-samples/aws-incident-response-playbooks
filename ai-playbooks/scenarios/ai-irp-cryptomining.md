@@ -4,7 +4,7 @@ Unauthorized cryptocurrency mining using your AWS resources. Unlike other incide
 
 ## Critical Rule
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  TERMINATE FIRST, INVESTIGATE LATER.                        ║
 ║  Cryptomining costs $$$$ per hour. Every minute you         ║
@@ -105,7 +105,6 @@ for REGION in $(aws ec2 describe-regions --query "Regions[].RegionName" --output
   fi
 done
 ```
-
 
 ## Step 4: Contain the Credential
 

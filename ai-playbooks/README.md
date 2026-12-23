@@ -17,7 +17,7 @@ These are **not** replacements for your human playbooks. They are optimized summ
 
 ## Architecture
 
-```
+```text
 ai-irp-core.md              ← ROUTER (always loaded). NIST lifecycle, keyword matching, tool strategy, safeguards.
 AI-PLAYBOOK-TEMPLATE.md     ← Template for creating new AI playbooks from human playbooks.
 IDE-SETUP.md                ← Setup instructions per tool (the ONLY vendor-specific file).
@@ -68,13 +68,15 @@ See [IDE-SETUP.md](IDE-SETUP.md) for complete setup instructions per tool.
 - **Remove actions you don't authorize.** If your organization never wants an AI assistant to suggest credential revocation (preferring manual runbooks for that step), delete those steps from the scenario file. The AI will stop at the investigation phase.
 - **Add additional confirmation gates.** Wrap any step with `> ⚠️ Requires user confirmation before executing.` to force the AI to pause and ask.
 - **Restrict to read-only investigation.** To prevent the AI from suggesting *any* mutative action, add this to `ai-irp-core.md`:
-  ```
+
+  ```markdown
   ## Override: Read-Only Mode
   You are restricted to read-only investigation actions only. 
   Do NOT suggest or execute any containment, eradication, or 
   recovery actions. Present findings and recommend the human 
   operator execute containment manually.
   ```
+
 - **Scope containment to specific accounts or environments.** Add environment-specific guards (e.g., "never suggest SCP changes in production accounts without Change Management approval").
 - **Add organization-specific approval workflows.** Reference your internal ticketing or change management system in the confirmation prompts.
 

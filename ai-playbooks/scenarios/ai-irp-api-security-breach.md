@@ -4,7 +4,7 @@ An AWS-hosted API (API Gateway, ALB, Lambda, ECS/EKS backend) is being actively 
 
 ## Critical Rule
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  BLOCK ATTACKER IPs VIA WAF IMMEDIATELY.                    ║
 ║  Then investigate the specific vulnerability.               ║
@@ -101,12 +101,14 @@ aws apigateway update-stage --rest-api-id API_ID --stage-name STAGE_NAME \
 > ⚠️ **Requires user confirmation before executing.**
 
 **If API keys compromised:**
+
 ```bash
 aws apigateway update-api-key --api-key API_KEY_ID \
   --patch-operations op=replace,path=/enabled,value=false
 ```
 
 **If Cognito tokens compromised:**
+
 ```bash
 # Disable compromised user and force global sign-out
 aws cognito-idp admin-disable-user \
@@ -161,6 +163,7 @@ ORDER BY request_count DESC;
 ```
 
 **Check for attacker persistence:**
+
 - [ ] Unauthorized API keys created during attack window?
 - [ ] Unauthorized Cognito users created?
 - [ ] Lambda authorizer function modified?
@@ -220,6 +223,7 @@ aws cognito-idp admin-enable-user \
 ```
 
 **Validation checklist:**
+
 - [ ] API returning expected responses (test with known-good requests)
 - [ ] Error rates returned to pre-incident baseline
 - [ ] WAF blocking malicious traffic, no false positives on legitimate users
@@ -251,4 +255,4 @@ Present to user:
 
 ## Reference
 
-OWASP API Security Top 10 (2023): https://owasp.org/API-Security/editions/2023/en/0x11-t10/
+OWASP API Security Top 10 (2023): <https://owasp.org/API-Security/editions/2023/en/0x11-t10/>

@@ -193,7 +193,7 @@ For P1 or P2 incidents, consider engaging AWS for additional support:
 
 Before acting, consider the tradeoff:
 
-```
+```text
 Is containment action required immediately?
 │
 ├── YES (active exfiltration / lateral movement)
@@ -214,6 +214,7 @@ Is containment action required immediately?
 
 1. **Step title**
    Description of the action. Be specific — include CLI commands or console navigation path where possible.
+
    ```bash
    # Example CLI command
    aws iam delete-access-key --access-key-id AKIAIOSFODNN7EXAMPLE --user-name compromised-user
@@ -224,6 +225,7 @@ Is containment action required immediately?
 
 3. **Isolate affected resource(s)**
    *(Describe isolation approach specific to this incident — e.g., security group modification, IAM policy deny, network ACL)*
+
    ```bash
    # Example: Attach restrictive security group to isolate EC2 instance
    aws ec2 modify-instance-attribute \

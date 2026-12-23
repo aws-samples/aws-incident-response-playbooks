@@ -4,7 +4,7 @@ Active ransomware in an AWS environment — data encryption, KMS key deletion, r
 
 ## Critical Rule
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  SPEED IS THE PRIORITY.                                     ║
 ║  Apply emergency SCP FIRST to stop the spread.              ║
@@ -299,11 +299,13 @@ aws iam delete-user-policy \
 Ransom payment is a business and legal decision, not a technical one. It is outside the scope of this playbook and the IR team's authority.
 
 **The IR team's job is to:**
+
 1. Exhaust all technical recovery options (backups, versioning, snapshots, DRS)
 2. Provide leadership with a recovery status assessment
 3. Support whatever decision leadership makes
 
 **If backups are unavailable or incomplete:**
+
 - Engage your organization's **Legal counsel** and **cyber insurance provider** immediately
 - Continue all technical recovery efforts in parallel
 - Engage **AWS CIRT** for assistance identifying remaining recovery paths

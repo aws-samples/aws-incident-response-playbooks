@@ -4,7 +4,7 @@ The root user of an AWS account has been compromised. This is ALWAYS P1. Root ha
 
 ## Critical Rule
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  ROOT COMPROMISE IS ALWAYS P1.                              ║
 ║  Root bypasses ALL IAM policies, SCPs, and permission       ║
@@ -28,7 +28,7 @@ All root compromise is P1. The question is which path to take.
 
 ## Decision: Do You Still Have Root Access?
 
-```
+```text
 Can you still log in as root?
 │
 ├── YES → Path A: Immediate Lockdown (Step 1A)
@@ -122,6 +122,7 @@ aws organizations attach-policy \
 ```
 
 Emergency SCP content:
+
 ```json
 {
   "Version": "2012-10-17",
@@ -151,7 +152,7 @@ Emergency SCP content:
 
 ### Step 1B: Contact AWS Support Immediately
 
-```
+```text
 AWS Support Case:
 - Severity: Critical / Business-critical system down
 - Category: Account → Security
@@ -176,7 +177,7 @@ aws organizations attach-policy \
 
 ### Step 2B: Attempt Root Password Reset
 
-```
+```text
 1. Go to https://signin.aws.amazon.com/
 2. Click "Forgot password?"
 3. Enter the root email address

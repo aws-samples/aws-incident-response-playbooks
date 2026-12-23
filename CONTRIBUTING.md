@@ -44,6 +44,7 @@ Thank you for your interest in contributing to this project! We welcome contribu
 All new playbooks **must** follow the standard template: [`PLAYBOOK_TEMPLATE.md`](PLAYBOOK_TEMPLATE.md)
 
 The template ensures consistency across playbooks and includes all required sections:
+
 - Metadata (scenario, NIST phase mapping, severity indicators)
 - Scope & Assumptions
 - Prerequisites
@@ -74,6 +75,7 @@ Before submitting a playbook, verify:
 ### Updating Existing Playbooks
 
 When updating an existing playbook:
+
 - Update the "Last Updated" date in the metadata table
 - Note what changed in your PR description
 - If adding new services or features, verify they are GA
@@ -138,7 +140,7 @@ We welcome contributions that were drafted with AI assistance. When submitting A
 ### Formatting
 
 - Use Markdown formatting consistently
-- Code blocks must specify the language (```bash, ```json, etc.)
+- Code blocks must specify the language (`` ```bash ``, `` ```json ``, etc.)
 - Tables should be used for structured data (findings, services, parameters)
 - Use blockquotes (>) for important warnings or notes
 - Internal links should use relative paths
@@ -163,13 +165,14 @@ We welcome contributions that were drafted with AI assistance. When submitting A
 
 ### Recommended Testing
 
-4. **Scenario walkthrough** — Walk through the playbook steps in a test/sandbox AWS account
-5. **Peer review** — Have someone unfamiliar with the scenario follow the playbook
-6. **AI playbook testing** — For AI variants, test that the IDE correctly routes to and executes the playbook
+1. **Scenario walkthrough** — Walk through the playbook steps in a test/sandbox AWS account
+2. **Peer review** — Have someone unfamiliar with the scenario follow the playbook
+3. **AI playbook testing** — For AI variants, test that the IDE correctly routes to and executes the playbook
 
 ### Testing Tools
 
 - [markdownlint](https://github.com/DavidAnson/markdownlint) — Markdown style and consistency
+  - Run the same check as CI locally: `npx markdownlint-cli2 --config .github/workflows/validate-playbooks.markdownlint.jsonc "**/*.md" "#node_modules"`
 - [markdown-link-check](https://github.com/tcort/markdown-link-check) — Verify all links resolve
 - AWS CLI with `--dry-run` flags where available
 - A dedicated AWS test account (never test against production)

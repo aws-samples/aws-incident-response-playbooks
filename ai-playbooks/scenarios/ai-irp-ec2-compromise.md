@@ -4,7 +4,7 @@ An EC2 instance is under attacker control — running malicious processes, commu
 
 ## Critical Rule
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  NEVER TERMINATE A COMPROMISED EC2 INSTANCE.                ║
 ║  Termination destroys volatile memory, process state,       ║

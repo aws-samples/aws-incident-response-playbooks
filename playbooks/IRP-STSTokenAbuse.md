@@ -248,7 +248,7 @@ If this incident is P1 or P2, consider engaging AWS for support:
 - **If you need assistance from AWS CIRT:** Open a support case with Critical severity and request assistance from the AWS Customer Incident Response Team (CIRT). Include relevant finding IDs and a summary of what you have observed.
 
 > 📌 You do not need the Security Incident Response service to get help from AWS CIRT. All AWS customers can request CIRT assistance through a support case, regardless of support plan level.
-
+>
 > 🤖 **Automation opportunity:** Security Hub custom actions can auto-create Security Incident Response cases when `InstanceCredentialExfiltration` findings are detected.
 
 ---
@@ -262,7 +262,7 @@ If this incident is P1 or P2, consider engaging AWS for support:
 
 Before acting, consider the tradeoff:
 
-```
+```text
 Is the attacker actively chaining roles or accessing data?
 │
 ├── YES (active cross-account movement / data access)
@@ -399,7 +399,7 @@ If you have identified the specific `accessKeyId` of the stolen session (from Cl
 ```
 
 > 📌 The condition `ec2:RoleDelivery: 1.0` specifically targets credentials delivered via IMDSv1. This blocks only IMDSv1-delivered credentials while allowing IMDSv2-delivered credentials to continue working.
-
+>
 > 🤖 **Automation opportunity:** AWS Systems Manager Automation runbook to simultaneously revoke sessions across multiple accounts. Trigger via EventBridge when `InstanceCredentialExfiltration` findings are detected.
 
 ### 3.3 Evidence Preservation Reminders
@@ -444,6 +444,7 @@ Use evidence collected in Part 2 to trace the initial access vector and full att
 **1. Remediate the initial access vector**
 
 Based on root cause:
+
 - **IMDSv1 theft:** Enforce IMDSv2 across all instances in the account (not just the compromised one). Patch the SSRF vulnerability that enabled metadata access.
 - **Permissive trust policy:** Rewrite trust policies with least-privilege principals and mandatory conditions.
 - **Confused deputy:** Add or strengthen `sts:ExternalId` conditions on all third-party cross-account roles.
@@ -460,6 +461,7 @@ aws iam list-roles --query 'Roles[?AssumeRolePolicyDocument.Statement[?Principal
 ```
 
 Ensure each trust policy:
+
 - [ ] Specifies exact principal ARNs (not account-wide principals)
 - [ ] Includes `sts:ExternalId` condition for third-party access
 - [ ] Includes `aws:PrincipalOrgID` condition where appropriate
@@ -468,6 +470,7 @@ Ensure each trust policy:
 **3. Remove attacker persistence mechanisms**
 
 Check for and remove across ALL affected accounts:
+
 - [ ] Unauthorized IAM users, roles, or access keys created during the incident
 - [ ] Modified trust policies on existing roles (compare to known-good baseline)
 - [ ] New or modified SCPs that weaken security controls
@@ -495,6 +498,7 @@ aws ec2 modify-instance-metadata-defaults \
 **1. Restore legitimate cross-account access**
 
 After eradication, restore legitimate cross-account role access with hardened trust policies:
+
 - [ ] Rewrite trust policies with least-privilege principals
 - [ ] Set appropriate maximum session durations (1 hour default, extend only with justification)
 - [ ] Add `sts:ExternalId` conditions where applicable
@@ -764,6 +768,7 @@ Deploy this EventBridge rule to detect and alert on AssumeRole calls that cross 
 ```
 
 **Target:** Lambda function that:
+
 1. Extracts `userIdentity.accountId` (source) and parses account ID from `requestParameters.roleArn` (target)
 2. Compares against an approved list of cross-account role assumptions (maintained in DynamoDB or Parameter Store)
 3. If the source account is not in the approved list → sends alert to SNS topic / Security Hub custom finding
@@ -785,6 +790,7 @@ Deploy this EventBridge rule to detect and alert on AssumeRole calls that cross 
 ```
 
 **Target:** Step Functions state machine that:
+
 1. Extracts the affected instance ID and role ARN from the finding
 2. Automatically enforces IMDSv2 on the affected instance
 3. Attaches the session revocation inline deny policy to the instance role
@@ -809,6 +815,7 @@ Deploy this EventBridge rule to detect and alert on AssumeRole calls that cross 
 ```
 
 **Target:** Lambda function that:
+
 1. Detects when an assumed-role session is assuming another role (role chaining)
 2. Tracks chain depth by parsing the `userIdentity.arn` for session indicators
 3. Alerts when chain depth exceeds organizational threshold (recommended: 2 hops)
@@ -843,7 +850,7 @@ Deploy this EventBridge rule to detect and alert on AssumeRole calls that cross 
 
 ### Pattern 1: IMDSv1 Credential Theft → Cross-Account Pivot
 
-```
+```text
 Attacker → SSRF on web app → IMDSv1 (169.254.169.254/latest/meta-data/iam/security-credentials/ROLE)
          → Obtains temporary credentials (AccessKeyId, SecretAccessKey, Token)
          → Uses credentials from attacker infrastructure (outside AWS)
@@ -854,7 +861,7 @@ Attacker → SSRF on web app → IMDSv1 (169.254.169.254/latest/meta-data/iam/se
 
 ### Pattern 2: Confused Deputy Attack
 
-```
+```text
 Attacker → Creates AWS account → Configures service to call AssumeRole on victim's role
          → Victim's role trust policy allows the service principal without ExternalId
          → Attacker's service assumes victim's role → Access to victim's resources
@@ -864,7 +871,7 @@ Attacker → Creates AWS account → Configures service to call AssumeRole on vi
 
 ### Pattern 3: Role Chain Privilege Escalation
 
-```
+```text
 Attacker → Compromises low-privilege role (Role A: read-only)
          → Role A can AssumeRole to Role B (Role B: write access)
          → Role B can AssumeRole to Role C (Role C: admin access)
@@ -875,7 +882,7 @@ Attacker → Compromises low-privilege role (Role A: read-only)
 
 ### Pattern 4: GetSessionToken for MFA Bypass
 
-```
+```text
 Attacker → Steals long-term access key (no MFA device access)
          → Calls GetSessionToken (does not require MFA for basic session)
          → Uses session token to call APIs that don't enforce MFA condition
@@ -886,7 +893,7 @@ Attacker → Steals long-term access key (no MFA device access)
 
 ### Pattern 5: AssumeRoleWithWebIdentity Abuse
 
-```
+```text
 Attacker → Compromises OIDC token (e.g., from CI/CD pipeline, mobile app)
          → Calls AssumeRoleWithWebIdentity with stolen token
          → Obtains temporary AWS credentials scoped to the web identity role

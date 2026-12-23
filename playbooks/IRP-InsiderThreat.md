@@ -17,6 +17,7 @@
 > This playbook is **strictly limited to technical detection and containment** of anomalous authorized user behavior in AWS environments. The IR team provides **technical evidence only**.
 >
 > This playbook does **NOT** cover and the IR team does **NOT** perform:
+>
 > - HR processes, disciplinary actions, or employment decisions
 > - Physical security or surveillance activities
 > - Legal proceedings against any individual
@@ -272,7 +273,7 @@ If this incident is P1 or P2 (and Legal has authorized engagement), consider eng
 - **If you need assistance from AWS CIRT:** Open a support case with Critical severity and request assistance from the AWS Customer Incident Response Team (CIRT). Include relevant finding IDs and note that this is an insider threat investigation.
 
 > 📌 You do not need the Security Incident Response service to get help from AWS CIRT. All AWS customers can request CIRT assistance through a support case, regardless of support plan level.
-
+>
 > 🤖 **Automation opportunity:** EventBridge rules can trigger automated evidence collection when Macie or GuardDuty findings exceed severity thresholds for known principals. See [Appendix D](#appendix-d--automation-hooks).
 
 ---
@@ -281,10 +282,11 @@ If this incident is P1 or P2 (and Legal has authorized engagement), consider eng
 
 > **CSF 2.0 Function:** Respond (Contain)
 > **Goal:** Stop the spread of the incident and prevent further damage without destroying evidence.
-
+>
 > ⚠️ **INSIDER THREAT CONTAINMENT IS FUNDAMENTALLY DIFFERENT FROM EXTERNAL THREAT CONTAINMENT.**
 >
 > With external threats, you typically want to block access immediately. With insider threats, you often want to **monitor first** to understand the full scope of activity before the subject becomes aware of the investigation. The decision to monitor vs. block **must involve Legal counsel** and is driven by:
+>
 > - Risk of ongoing data loss vs. risk of tipping off the subject
 > - Legal requirements for evidence collection
 > - Employment law considerations
@@ -292,7 +294,7 @@ If this incident is P1 or P2 (and Legal has authorized engagement), consider eng
 
 ### 3.1 Containment Decision
 
-```
+```text
 Has Legal authorized containment actions?
 │
 ├── NO → STOP. Continue monitoring only. Return to Legal with evidence update.
@@ -317,6 +319,7 @@ Has Legal authorized containment actions?
 **Step 1: Enable enhanced CloudTrail logging for the subject**
 
 Enable S3 data events for all buckets the subject accesses (if not already enabled):
+
 ```bash
 # Add S3 data event logging for specific buckets accessed by subject
 aws cloudtrail put-event-selectors \
@@ -375,6 +378,7 @@ aws cloudwatch put-metric-alarm \
 **Step 1: Reduce IAM permissions to minimum required for current job function**
 
 Apply a scoped-down policy that allows the subject to continue normal work but removes access to sensitive data stores:
+
 ```bash
 # Attach a permissions boundary that restricts access to sensitive buckets
 aws iam put-user-permissions-boundary \
@@ -385,6 +389,7 @@ aws iam put-user-permissions-boundary \
 **Step 2: Restrict data transfer paths without alerting**
 
 Apply S3 bucket policies that deny the subject's principal access to the most sensitive buckets:
+
 ```bash
 # Add deny statement to bucket policy for subject's principal
 aws s3api put-bucket-policy --bucket sensitive-data-bucket --policy '{
@@ -525,7 +530,7 @@ After any containment action, ensure the following:
 
 > **CSF 2.0 Function:** Respond (Eradicate) · Recover
 > **Goal:** Remove the root cause, validate the environment is clean, and restore normal operations.
-
+>
 > ⚠️ **Eradication in insider threat cases is driven by Legal/HR decisions, not IR team decisions.** The IR team executes technical actions as authorized. Timing of eradication often aligns with HR actions (termination, resignation effective date).
 
 ### 4.1 Root Cause Identification
@@ -541,6 +546,7 @@ Determine the technical root cause and full scope of insider activity. Common pa
 - **Absence of data loss prevention controls:** No restrictions on bulk downloads, cross-account copies, or external sharing
 
 Use evidence collected in Part 2 to document:
+
 1. Complete timeline of anomalous activity
 2. All data accessed (buckets, objects, databases, secrets)
 3. All persistence mechanisms created (new keys, roles, policies)
@@ -554,6 +560,7 @@ Use evidence collected in Part 2 to document:
 **Step 1: Remove all backdoor access created by the subject**
 
 Check for and remove:
+
 - [ ] Additional access keys created by the subject on any principal
 - [ ] IAM roles with trust policies modified by the subject
 - [ ] IAM users created by the subject
@@ -876,6 +883,7 @@ Triggers when S3 GetObject calls on sensitive buckets occur outside business hou
 ```
 
 **Target:** Lambda function that checks:
+
 1. Is the current time outside business hours (configurable per timezone)?
 2. Is the calling principal a known user (not a service role)?
 3. Has the call volume exceeded baseline for this user in the past hour?
@@ -902,6 +910,7 @@ Triggers on CloudTrail Insights events indicating unusual S3 read volume.
 ```
 
 **Target:** Lambda function that:
+
 1. Extracts the principal from the Insight event
 2. Checks if principal is a known user (vs. service role)
 3. Queries recent S3 GetObject volume for that principal
@@ -926,6 +935,7 @@ Triggers when a user modifies their own IAM permissions.
 ```
 
 **Target:** Lambda function that:
+
 1. Compares `userIdentity.arn` with the target principal in `requestParameters`
 2. If the actor is modifying their own permissions → Alert immediately
 3. Enriches alert with the specific permissions being added

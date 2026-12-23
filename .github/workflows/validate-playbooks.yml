@@ -1,33 +1,31 @@
 name: Validate Playbooks
-
 on:
   push:
     branches: [master]
   pull_request:
     branches: [master]
-
+permissions:
+  contents: read
 jobs:
   markdown-lint:
     name: Markdown Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
+      - uses: actions/checkout@v7
       - name: Run markdownlint
-        uses: DavidAnson/markdownlint-cli2-action@v19
+        uses: DavidAnson/markdownlint-cli2-action@v25
         with:
+          config: '.github/workflows/validate-playbooks.markdownlint.jsonc'
           globs: |
             **/*.md
             !node_modules/**
-
   link-check:
     name: Check Links
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
+      - uses: actions/checkout@v7
       - name: Run markdown-link-check
-        uses: gaurav-nelson/github-action-markdown-link-check@v1
+        uses: tcort/github-action-markdown-link-check@v1
         with:
           use-quiet-mode: 'yes'
           use-verbose-mode: 'yes'
