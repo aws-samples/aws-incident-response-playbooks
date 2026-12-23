@@ -201,7 +201,7 @@ If you discover a potential security issue in this project, please notify AWS/Am
 
 ## Licensing
 
-See the [LICENSE](LICENSE) file for details. By contributing, you agree that your contributions will be licensed under the same terms.
+See [LICENSE-SUMMARY](LICENSE-SUMMARY) for how this project is licensed. By contributing, you agree that your contributions will be licensed under the same terms:
 
-- Documentation: Creative Commons Attribution-ShareAlike 4.0 International License
-- Sample code: MIT-0 License
+- Documentation: Creative Commons Attribution-ShareAlike 4.0 International License ([LICENSE](LICENSE))
+- Sample code: MIT-0 License ([LICENSE-SAMPLECODE](LICENSE-SAMPLECODE))
