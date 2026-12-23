@@ -19,7 +19,7 @@ Use this template to convert any human-readable incident response playbook (IRP-
 
 Copy the structure below and fill in for your scenario:
 
-```markdown
+````markdown
 # AI IRP: [Scenario Name]
 
 [One-paragraph description: what this incident type is, why it matters, and the key principle that makes this scenario unique (e.g., "terminate first" for cryptomining, "never terminate" for EC2 compromise).]
@@ -122,7 +122,7 @@ Recommend these hardening actions to the user:
 ## Reference
 
 Full human playbook: `IRP-[ScenarioName].md`
-```
+````
 
 ---
 

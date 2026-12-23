@@ -93,42 +93,42 @@ system:unauthenticated         cluster-wide        ClusterRole/system:public-inf
 
 1. Next, disassociate the system:unauthenticated group from system:discovery and system:basic-user ClusterRoles, by editing the ClusterRoleBinding.
 
-  - **Note:** Make sure to not remove system:unauthenticated from the system:public-info-viewer cluster role binding, because that will prevent the Network Load Balancer from performing health checks against the API server
+   - **Note:** Make sure to not remove system:unauthenticated from the system:public-info-viewer cluster role binding, because that will prevent the Network Load Balancer from performing health checks against the API server
 
-  - Run the command `kubectl edit clusterrolebindings system:discovery`. This command will open the current definition of system:discovery ClusterRoleBinding in your editor as shown in the sample .yaml configuration file below:
+   - Run the command `kubectl edit clusterrolebindings system:discovery`. This command will open the current definition of system:discovery ClusterRoleBinding in your editor as shown in the sample .yaml configuration file below:
 
-  ```
-# Please edit the object below. Lines beginning with a '#' will be ignored,
-# and an empty file will abort the edit. If an error occurs while saving this
-# file will be reopened with the relevant failures.
-#
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
-metadata:
-  annotations:
-    rbac.authorization.kubernetes.io/autoupdate: "true"
-  creationTimestamp: "2021-06-17T20:50:49Z"
-  labels:
-    kubernetes.io/bootstrapping: rbac-defaults
-  name: system:discovery
-  resourceVersion: "24502985"
-  selfLink: /apis/rbac.authorization.k8s.io/v1/clusterrolebindings/system%3Adiscovery
-  uid: b7936268-5043-431a-a0e1-171a423abeb6
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: system:discovery
-subjects:
-- apiGroup: rbac.authorization.k8s.io
-  kind: Group
-  name: system:authenticated
-- apiGroup: rbac.authorization.k8s.io
-  kind: Group
-  name: system:unauthenticated
-  ```
+     ```yaml
+     # Please edit the object below. Lines beginning with a '#' will be ignored,
+     # and an empty file will abort the edit. If an error occurs while saving this
+     # file will be reopened with the relevant failures.
+     #
+     apiVersion: rbac.authorization.k8s.io/v1
+     kind: ClusterRoleBinding
+     metadata:
+       annotations:
+         rbac.authorization.kubernetes.io/autoupdate: "true"
+       creationTimestamp: "2021-06-17T20:50:49Z"
+       labels:
+         kubernetes.io/bootstrapping: rbac-defaults
+       name: system:discovery
+       resourceVersion: "24502985"
+       selfLink: /apis/rbac.authorization.k8s.io/v1/clusterrolebindings/system%3Adiscovery
+       uid: b7936268-5043-431a-a0e1-171a423abeb6
+     roleRef:
+       apiGroup: rbac.authorization.k8s.io
+       kind: ClusterRole
+       name: system:discovery
+     subjects:
+     - apiGroup: rbac.authorization.k8s.io
+       kind: Group
+       name: system:authenticated
+     - apiGroup: rbac.authorization.k8s.io
+       kind: Group
+       name: system:unauthenticated
+     ```
 
-  - Delete the entry for system:unauthenticated group
-  - Repeat the same steps for system:basic-user ClusterRoleBinding.
+   - Delete the entry for system:unauthenticated group
+   - Repeat the same steps for system:basic-user ClusterRoleBinding.
 
 1. Continue to provide updates to incident stakeholders on the current state of the incident response.
 
