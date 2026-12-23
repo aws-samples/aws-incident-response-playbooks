@@ -169,6 +169,7 @@ aws ec2 modify-instance-metadata-options \
 ```
 
 **Remove attacker persistence:**
+
 - [ ] Unauthorized bucket policies or ACL entries removed
 - [ ] Cross-account access grants revoked (check bucket policy, ACLs, and Access Points)
 - [ ] Any S3 Access Points created by attacker deleted
@@ -191,6 +192,7 @@ aws s3api copy-object \
 ```
 
 Other recovery sources:
+
 - S3 Cross-Region Replication target bucket
 - AWS Backup recovery points
 - Application-level backups

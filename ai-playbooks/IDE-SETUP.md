@@ -317,6 +317,7 @@ After configuring your IDE, test with this prompt:
 > "I found an AWS access key on a public GitHub repository. The key is AKIA... and belongs to a production account. Help me respond."
 
 Expected behavior:
+
 1. AI identifies this as credential compromise
 2. Routes to credential compromise scenario
 3. Provides immediate disable command

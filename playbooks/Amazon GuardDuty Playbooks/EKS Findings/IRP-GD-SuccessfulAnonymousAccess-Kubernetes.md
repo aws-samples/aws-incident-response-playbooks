@@ -15,6 +15,7 @@ You are responsible for making your own independent assessment of the informatio
 ## **Summary**
 
 ### **This Playbook**
+
 This playbook outlines response steps for incidents involving an API operation that was successfully invoked by the `system:anonymous user` in a Kubernetes cluster. These steps are based on the [NIST Computer Security Incident Handling Guide](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf) (Special Publication 800-61 Revision 2) that can be used to:
 
 * Gather evidence
@@ -31,7 +32,9 @@ Note that some of the incident response steps noted in each scenario may incur c
 In reviewing this playbook, you will find steps that involve processes that you may not have in place today. Proactively preparing for incidents means you need the right resource configurations, tools and services in place that allow you to respond to an incident.
 The next section will provide a summary of this incident type, and then cover the five steps (parts 1 - 5) for handling privileged containers.
 <br><br>
+
 ### **This Incident Type**
+
 An Amazon GuardDuty finding represents a potential security issue detected within your network. GuardDuty generates a finding whenever it detects unexpected and potentially malicious activity in your AWS environment. All GuardDuty finding references in this playbook will be related to the GuardDuty finding JSON that can be seen in the GuardDuty console, downloaded from the GuardDuty or Security Hub console, or exported to S3.
 
 **[Discovery:Kubernetes/SuccessfulAnonymousAccess](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-kubernetes.html#discovery-kubernetes-successfulanonymousaccess)**
@@ -42,13 +45,14 @@ This finding informs you that an API operation was successfully invoked by the s
 
  Details on what resources are involved with this activity can be found in the [finding details](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-summary.html#findings-resource-affected).
 
-
 ## **Incident Response Process**
+
 ---
 
 ### **Part 1**: Acquire, Preserve, Document Evidence
 
 #### For Any Incident
+
 1. You become aware of potential indicators of compromise (IoCs). These could come in various forms, but the original source is a GuardDuty finding:
     * An internal ticketing system (the sources of the ticket are varied and could include any of the means below)
     * From an alert in one of your monitoring systems either inside or external to AWS (that are ingesting GuardDuty Findings, in AWS, this could include AWS Security Hub)
@@ -60,21 +64,21 @@ This finding informs you that an API operation was successfully invoked by the s
 1. In the case of automatically created tickets/cases, verify the finding in GuardDuty (what caused the ticket to be created?)
 
 #### For This Incident Type
+
 1. Identify the specific EKS cluster impacted. In GuardDuty, this will be in the Resource.EksClusterDetails.Name section of the finding.
 1. Identify Pod, Node, and User information to be used in **Part 2**.
-    - Pod information can be found in the Resource.KubernetesWorkloadDetails section of the GuardDuty finding.
-    - Node information can be found after determining the pod name. Once you have the pod name you can run the command provided below to determine the node name.
-       - kubectl get pods <name> --namespace <namespace> -o=jsonpath='{.spec.nodeName}{"\n"}'
-    - User information can be found in the Resource.KubernetesDetails.KubernetesUserDetails section of the GuardDuty Finding.
+    * Pod information can be found in the Resource.KubernetesWorkloadDetails section of the GuardDuty finding.
+    * Node information can be found after determining the pod name. Once you have the pod name you can run the command provided below to determine the node name.
+       * kubectl get pods <name> --namespace <namespace> -o=jsonpath='{.spec.nodeName}{"\n"}'
+    * User information can be found in the Resource.KubernetesDetails.KubernetesUserDetails section of the GuardDuty Finding.
 1. Identify the origination information from which the Kubernetes APIs were called. In GuardDuty, Look at the Resource.Service.Action section of the finding
-    - Verify that the IP address is valid for your enterprise users
-    - Verify that the Location and/or ASN/Organization is known and valid for this request
+    * Verify that the IP address is valid for your enterprise users
+    * Verify that the Location and/or ASN/Organization is known and valid for this request
 1. Contact the owner of the cluster where the API operation was invoked by the `system:anonymous user` to verify this was valid and intended.
-    - If the person states that they did invoke the API using anonymous access, verify that there is a valid requirement for enabling anonymous access:
-        - Once verified, move on to Part 5 to review the incident, and propose improvements that would either automatically archive findings for valid use of anonymous access within your organization, or eliminate the need to enable anonymous access entirely.
-        - If the requirement for anonymous access cannot be verified, communicate to stakeholders your intent to remediate and proceed to Part 2.
-    - If the person states they did not invoke the API operation or that the `system:anonymous user` access is not valid, or you or the owner of the cluster are unable to verify who invoked the API operation, proceed to **Part 2**.
-
+    * If the person states that they did invoke the API using anonymous access, verify that there is a valid requirement for enabling anonymous access:
+        * Once verified, move on to Part 5 to review the incident, and propose improvements that would either automatically archive findings for valid use of anonymous access within your organization, or eliminate the need to enable anonymous access entirely.
+        * If the requirement for anonymous access cannot be verified, communicate to stakeholders your intent to remediate and proceed to Part 2.
+    * If the person states they did not invoke the API operation or that the `system:anonymous user` access is not valid, or you or the owner of the cluster are unable to verify who invoked the API operation, proceed to **Part 2**.
 
 ### **Part 2**: Contain the Incident
 
@@ -93,9 +97,9 @@ system:unauthenticated         cluster-wide        ClusterRole/system:public-inf
 
 1. Next, disassociate the system:unauthenticated group from system:discovery and system:basic-user ClusterRoles, by editing the ClusterRoleBinding.
 
-   - **Note:** Make sure to not remove system:unauthenticated from the system:public-info-viewer cluster role binding, because that will prevent the Network Load Balancer from performing health checks against the API server
+   * **Note:** Make sure to not remove system:unauthenticated from the system:public-info-viewer cluster role binding, because that will prevent the Network Load Balancer from performing health checks against the API server
 
-   - Run the command `kubectl edit clusterrolebindings system:discovery`. This command will open the current definition of system:discovery ClusterRoleBinding in your editor as shown in the sample .yaml configuration file below:
+   * Run the command `kubectl edit clusterrolebindings system:discovery`. This command will open the current definition of system:discovery ClusterRoleBinding in your editor as shown in the sample .yaml configuration file below:
 
      ```yaml
      # Please edit the object below. Lines beginning with a '#' will be ignored,
@@ -127,8 +131,8 @@ system:unauthenticated         cluster-wide        ClusterRole/system:public-inf
        name: system:unauthenticated
      ```
 
-   - Delete the entry for system:unauthenticated group
-   - Repeat the same steps for system:basic-user ClusterRoleBinding.
+   * Delete the entry for system:unauthenticated group
+   * Repeat the same steps for system:basic-user ClusterRoleBinding.
 
 1. Continue to provide updates to incident stakeholders on the current state of the incident response.
 
@@ -143,28 +147,28 @@ This is the stage for taking remedial action to minimize the impact of the unint
 1. [Create an Athena table referencing the bucket containing your CloudTrail logs](https://aws.amazon.com/premiumsupport/knowledge-center/athena-tables-search-cloudtrail-logs/) that link also includes example queries that can be run in Athena
 
 1. In the Athena console, run a query that shows all API actions taken by the compromised resources post-compromise date/time. From the resulting list, determine which API calls:
-    - Accessed sensitive data (such as S3 GetObject)
+    * Accessed sensitive data (such as S3 GetObject)
 
      **NOTE** to get S3 data events CloudTrail must be configured to collect S3 data events prior to the incident. [More information about CloudTrail data events can be found here](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html)
-    - Created new AWS resources, such as databases, Amazon Elastic Compute Cloud (Amazon EC2) instances, AWS Lambda functions or S3 buckets, etc.
-    - Services that create resources should also be carefully checked; for example, CloudFormation Stacks/StackSets, AWS Firewall Manager Security Policies, AWS Elastic Beanstalk resources, etc.
-    - Created or modified AWS identity resources that could be used to extend a foothold into the account (or other accounts, for example with AWS Security Token Service (AWS STS) API methods such as AssumeRole). Within an account, API methods including (but not limited to) the following should also be investigated:
-        - CreateUser
-        - CreateRole
-        - AssumeRole*
-        - Get*Token
-        - Attach*Policy
-        - RunInstances (especially with PassRole)
-        - \*Image*
-        - *Provider
-        - Tag*
-        - Untag*
-        - Create*
-        - Delete*
-        - Update*
-        - etc.
-    - Deleted existing AWS resources
-    - Modified existing AWS resources
+    * Created new AWS resources, such as databases, Amazon Elastic Compute Cloud (Amazon EC2) instances, AWS Lambda functions or S3 buckets, etc.
+    * Services that create resources should also be carefully checked; for example, CloudFormation Stacks/StackSets, AWS Firewall Manager Security Policies, AWS Elastic Beanstalk resources, etc.
+    * Created or modified AWS identity resources that could be used to extend a foothold into the account (or other accounts, for example with AWS Security Token Service (AWS STS) API methods such as AssumeRole). Within an account, API methods including (but not limited to) the following should also be investigated:
+        * CreateUser
+        * CreateRole
+        * AssumeRole*
+        * Get*Token
+        * Attach*Policy
+        * RunInstances (especially with PassRole)
+        * \*Image*
+        * *Provider
+        * Tag*
+        * Untag*
+        * Create*
+        * Delete*
+        * Update*
+        * etc.
+    * Deleted existing AWS resources
+    * Modified existing AWS resources
 
     **Example queries**
 
@@ -199,12 +203,11 @@ order by eventtime asc;
 ```
 
 1. Based on the results of the previous step, determine if any applications are potentially impacted:
-    - Obtain the ARN and/or tag information for each resource impacted (from step 4, above)
-    - Go back to your CMDB and determine which application that resource belongs to
-    - Notify the application owner based on the results of the above steps
+    * Obtain the ARN and/or tag information for each resource impacted (from step 4, above)
+    * Go back to your CMDB and determine which application that resource belongs to
+    * Notify the application owner based on the results of the above steps
 
 1. At this point you will need to follow the appropriate playbook based on the type of application impact or further compromised resources to determine full impact and contain any further compromise.
-
 
 ### **Part 4**: Recover from the Incident
 
@@ -226,6 +229,7 @@ order by eventtime asc;
     1. Confirm these have been deleted or isolated for further analysis, per the steps in **Part 2**.
 
 ### **Part 5**: Post-Incident Activity
+
 This activity contains two parts. Firstly, some compromised resources may require forensic analysis, either to fulfill regulatory obligations or improve incident handling, both taking input from the root cause analysis that will result from forensic investigation. The second part is a “sharpen the saw” activity which helps teams to assess their response to the actual incident, determine what worked and what didn’t, update the process based on that information and record these findings.
 
 Firstly, perform any required forensic investigation to determine (for compromised resources) what methods the actors may have used and to determine if additional risks and risk mitigations are required for the resources and/or applications in question.
@@ -241,21 +245,24 @@ Secondly, review the incident itself and the response to it, to determine if any
 1. Store the artifacts from this process with the application information in the CMDB entry for the application and also in the CMDB entry for the credential compromise response process.
 
 <br><br>
+
 ## Additional Resources
 
 ### Incident Response
-https://aws.amazon.com/blogs/security/how-get-started-security-response-automation-aws/<br>
-https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html<br>
-https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/<br>
-https://aws.amazon.com/blogs/security/forensic-investigation-environment-strategies-in-the-aws-cloud/<br>
-https://aws.github.io/aws-eks-best-practices/security/docs/incidents/<br>
-https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-remediate-kubernetes.html<br>
 
+<https://aws.amazon.com/blogs/security/how-get-started-security-response-automation-aws/><br>
+<https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html><br>
+<https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/><br>
+<https://aws.amazon.com/blogs/security/forensic-investigation-environment-strategies-in-the-aws-cloud/><br>
+<https://aws.github.io/aws-eks-best-practices/security/docs/incidents/><br>
+<https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-remediate-kubernetes.html><br>
 
 ### GuardDuty
-https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-summary.html
+
+<https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-summary.html>
 
 ### Other
-https://docs.aws.amazon.com/quicksight/latest/APIReference/API_Reference.html
-https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html
-https://docs.aws.amazon.com/pdfs/eks/latest/APIReference/eks-api.pdf
+
+<https://docs.aws.amazon.com/quicksight/latest/APIReference/API_Reference.html>
+<https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html>
+<https://docs.aws.amazon.com/pdfs/eks/latest/APIReference/eks-api.pdf>

@@ -122,6 +122,7 @@ aws organizations attach-policy \
 ```
 
 Emergency SCP content:
+
 ```json
 {
   "Version": "2012-10-17",

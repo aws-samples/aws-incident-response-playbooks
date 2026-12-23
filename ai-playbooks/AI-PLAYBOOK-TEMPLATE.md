@@ -178,6 +178,7 @@ ai-irp-[scenario-name-with-hyphens].md
 ```
 
 Examples:
+
 - `ai-irp-credential-compromise.md`
 - `ai-irp-sts-token-abuse.md`
 - `ai-irp-ec2-compromise.md`

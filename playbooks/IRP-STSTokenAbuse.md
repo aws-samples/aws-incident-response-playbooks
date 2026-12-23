@@ -444,6 +444,7 @@ Use evidence collected in Part 2 to trace the initial access vector and full att
 **1. Remediate the initial access vector**
 
 Based on root cause:
+
 - **IMDSv1 theft:** Enforce IMDSv2 across all instances in the account (not just the compromised one). Patch the SSRF vulnerability that enabled metadata access.
 - **Permissive trust policy:** Rewrite trust policies with least-privilege principals and mandatory conditions.
 - **Confused deputy:** Add or strengthen `sts:ExternalId` conditions on all third-party cross-account roles.
@@ -460,6 +461,7 @@ aws iam list-roles --query 'Roles[?AssumeRolePolicyDocument.Statement[?Principal
 ```
 
 Ensure each trust policy:
+
 - [ ] Specifies exact principal ARNs (not account-wide principals)
 - [ ] Includes `sts:ExternalId` condition for third-party access
 - [ ] Includes `aws:PrincipalOrgID` condition where appropriate
@@ -468,6 +470,7 @@ Ensure each trust policy:
 **3. Remove attacker persistence mechanisms**
 
 Check for and remove across ALL affected accounts:
+
 - [ ] Unauthorized IAM users, roles, or access keys created during the incident
 - [ ] Modified trust policies on existing roles (compare to known-good baseline)
 - [ ] New or modified SCPs that weaken security controls
@@ -495,6 +498,7 @@ aws ec2 modify-instance-metadata-defaults \
 **1. Restore legitimate cross-account access**
 
 After eradication, restore legitimate cross-account role access with hardened trust policies:
+
 - [ ] Rewrite trust policies with least-privilege principals
 - [ ] Set appropriate maximum session durations (1 hour default, extend only with justification)
 - [ ] Add `sts:ExternalId` conditions where applicable
@@ -764,6 +768,7 @@ Deploy this EventBridge rule to detect and alert on AssumeRole calls that cross 
 ```
 
 **Target:** Lambda function that:
+
 1. Extracts `userIdentity.accountId` (source) and parses account ID from `requestParameters.roleArn` (target)
 2. Compares against an approved list of cross-account role assumptions (maintained in DynamoDB or Parameter Store)
 3. If the source account is not in the approved list → sends alert to SNS topic / Security Hub custom finding
@@ -785,6 +790,7 @@ Deploy this EventBridge rule to detect and alert on AssumeRole calls that cross 
 ```
 
 **Target:** Step Functions state machine that:
+
 1. Extracts the affected instance ID and role ARN from the finding
 2. Automatically enforces IMDSv2 on the affected instance
 3. Attaches the session revocation inline deny policy to the instance role
@@ -809,6 +815,7 @@ Deploy this EventBridge rule to detect and alert on AssumeRole calls that cross 
 ```
 
 **Target:** Lambda function that:
+
 1. Detects when an assumed-role session is assuming another role (role chaining)
 2. Tracks chain depth by parsing the `userIdentity.arn` for session indicators
 3. Alerts when chain depth exceeds organizational threshold (recommended: 2 hops)

@@ -84,12 +84,14 @@ Any customer with AWS Support can open a support case and request assistance fro
 
 **Option 2: AWS Security Incident Response service (if enabled)**
 The [AWS Security Incident Response](https://aws.amazon.com/security-incident-response/) service provides additional capabilities for customers who have enabled it:
+
 - Automated triage of security findings from GuardDuty and Security Hub
 - 24/7 access to the AWS Customer Incident Response Team (CIRT)
 - Dedicated case management and coordination
 - Post-incident reporting
 
 **When to engage AWS:**
+
 - Any P1 or P2 incident where you need expert assistance
 - When you're unsure about scope or containment effectiveness
 - When the incident involves AWS service-level concerns

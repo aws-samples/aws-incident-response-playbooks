@@ -106,7 +106,6 @@ for REGION in $(aws ec2 describe-regions --query "Regions[].RegionName" --output
 done
 ```
 
-
 ## Step 4: Contain the Credential
 
 > ⚠️ **Requires user confirmation before executing.**

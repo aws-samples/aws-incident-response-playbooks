@@ -32,6 +32,7 @@ Apply this principle broadly: if a specific tool or API is unavailable, reason a
 ## Completion Requirements
 
 At the end of every IR engagement, ALWAYS present to the user:
+
 1. **Root cause analysis** — How did the attacker get in? What was the initial access vector?
 2. **Actions taken** — Complete list of containment and eradication actions performed
 3. **Remaining actions** — Anything still needed (credential rotations, hardening, monitoring)
@@ -72,6 +73,7 @@ When executing IR actions, prefer tools in this order:
 ### MCP Tool Awareness
 
 If the user's environment has MCP tools available (e.g., an AWS API MCP server or custom IR tooling):
+
 - Use them for account lookups, IP enrichment, instance state queries
 - They are faster and more integrated than raw CLI
 - Fall back to CLI if MCP tools error or are unavailable
@@ -118,6 +120,7 @@ EXCEPTION — Attacker-launched cryptomining instances:
 ### Communication Triggers
 
 Advise the user to escalate when:
+
 - P1 criteria met → Engage AWS CIRT via support case
 - Data exfiltration confirmed → Legal notification required
 - Root account compromised → All-hands response
@@ -174,6 +177,7 @@ Before executing ANY containment or destructive action, you MUST:
 5. **Wait for the user to confirm** — Do NOT proceed on silence or ambiguity
 
 Example:
+
 ```
 I recommend disabling the compromised access key immediately. This will:
 - Prevent any further API calls using this key
@@ -240,6 +244,7 @@ These are safe, read-only operations that help with investigation:
 Organizations should scope the IAM role used during AI-assisted IR to **only the actions they authorize the agent to help execute.** This is the strongest technical control against unintended changes — if the role lacks `ec2:TerminateInstances`, the agent physically cannot terminate instances, regardless of what the playbook suggests.
 
 **Recommended approach:**
+
 - Use a dedicated IR role (not your admin role) when working with these playbooks
 - Grant read-only permissions broadly (CloudTrail, GuardDuty, EC2 describe, IAM list)
 - Grant mutative permissions only for the containment actions your organization authorizes
@@ -259,6 +264,7 @@ When an action is denied by IAM:
 5. **Never circumvent the denial.** Do not attempt to find alternative API paths, assume a different role, or modify IAM policies to grant yourself access. The permission boundary is the organization's decision.
 
 **Example response when denied:**
+
 ```
 ⚠️ Permission denied: I attempted to disable the access key (iam:UpdateAccessKey) 
 but received AccessDenied. This means the IR role is not authorized for this action.

@@ -324,6 +324,7 @@ aws organizations attach-policy \
 ```
 
 SCP content (pre-create and store in your SCP library):
+
 ```json
 {
   "Version": "2012-10-17",
@@ -433,6 +434,7 @@ aws iam put-role-policy \
 **Step 6: Coordinate with identity team on IdP-side containment**
 
 Communicate the following to the identity team (they own execution):
+
 - [ ] Disable compromised IdP user accounts
 - [ ] Revoke all active IdP sessions for affected users
 - [ ] Rotate IdP signing certificates (if golden SAML is suspected)
@@ -578,6 +580,7 @@ aws iam get-role --role-name FEDERATED_ROLE_NAME \
 > ⚠️ **If you discover additional compromised credentials or access paths during eradication, return to Part 3 (Contain) and deactivate those credentials before continuing.** Eradication is iterative — it is common to cycle between containment and eradication multiple times.
 >
 > 📌 **Beyond credentials:** If CloudTrail shows the threat actor created compute resources, modified resource policies, or took other actions beyond credential manipulation, consult the relevant playbook for eradication guidance specific to those resource types. For a comprehensive reference of persistence techniques observed in AWS environments, see the [Threat Technique Catalog for AWS](https://aws-samples.github.io/threat-technique-catalog-for-aws/). Key techniques relevant to this playbook:
+>
 > - [T1098.001 — Additional Cloud Credentials](https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html): Creating access keys, login profiles, or using `sts:GetFederationToken` to persist beyond session revocation
 > - [T1484.002 — Trust Modification](https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1484.002.html): Creating or modifying SAML/OIDC providers to establish unauthorized federation trust
 > - [T1199.A002 — Role Assumption and Federated Access](https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1199.A002.html): Using federated access or cross-account role assumption for lateral movement
@@ -649,6 +652,7 @@ aws iam update-assume-role-policy \
 ```
 
 Hardened trust policy example (add conditions that were missing before):
+
 ```json
 {
   "Version": "2012-10-17",
@@ -1038,6 +1042,7 @@ User → Corporate IdP (Okta/Entra ID) → SAML Assertion → AWS STS (AssumeRol
 ```
 
 **Key CloudTrail fields for SAML federation:**
+
 - `eventName`: `AssumeRoleWithSAML`
 - `requestParameters.roleArn`: The IAM role being assumed
 - `requestParameters.principalArn`: The SAML provider ARN
@@ -1052,6 +1057,7 @@ Application → OIDC IdP → ID Token → AWS STS (AssumeRoleWithWebIdentity) �
 ```
 
 **Key CloudTrail fields for OIDC federation:**
+
 - `eventName`: `AssumeRoleWithWebIdentity`
 - `requestParameters.roleArn`: The IAM role being assumed
 - `requestParameters.webIdentityToken`: (not logged)

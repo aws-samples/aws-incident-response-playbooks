@@ -79,6 +79,7 @@ The following services each contribute to your ability to detect, investigate, a
 - [ ] **Identity Center audit logging** confirmed operational — verify CloudTrail is capturing `sso.amazonaws.com` events by checking recent log entries
 
 > 🤖 **Automation opportunity:** Deploy EventBridge rules in the management account to trigger SNS notifications on any Identity Center administrative API call. Example rule pattern:
+>
 > ```json
 > {
 >   "source": ["aws.sso"],
@@ -109,6 +110,7 @@ Effective incident response depends on having the right access available *before
 > ⚠️ **Critical:** The break-glass role for Identity Center incidents MUST NOT rely on Identity Center itself for access. If Identity Center is compromised, SSO-based access may be unreliable or threat-actor-controlled. Ensure an independent IAM-based access path exists — direct IAM federation to a separate IdP, or an IAM user with hardware MFA stored securely.
 >
 > 📖 **References:**
+>
 > - [SEC10-BP05 Pre-provision access](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_pre_provision_access.html) — pre-provisioning IR access independent of the systems that may be compromised
 > - [SEC10-BP06 Pre-deploy tools](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_incident_response_pre_deploy_tools.html) — having investigation tools ready before you need them
 
@@ -439,6 +441,7 @@ Common root causes for Identity Center compromise:
 - **Insider threat:** Authorized administrator performed unauthorized actions
 
 Use the source IP and user agent analysis from Part 2 to determine:
+
 - Where did the threat actor access from? (Geolocation, VPN/proxy, known malicious infrastructure)
 - When did unauthorized access begin? (First unauthorized Identity Center API call)
 - How did the threat actor obtain admin access? (Check for preceding credential compromise indicators)
@@ -540,6 +543,7 @@ aws identitystore list-groups --identity-store-id d-1234567890
 > ⚠️ **If you discover additional compromised credentials or access paths during eradication, return to Part 3 (Contain) and deactivate those credentials before continuing.** Eradication is iterative — it is common to cycle between containment and eradication multiple times.
 >
 > 📌 **Beyond Identity Center:** If CloudTrail shows the threat actor used SSO sessions to create compute resources, modify resource policies, or take other actions in member accounts, consult the relevant playbook for eradication guidance specific to those resource types. For a comprehensive reference of persistence techniques observed in AWS environments, see the [Threat Technique Catalog for AWS](https://aws-samples.github.io/threat-technique-catalog-for-aws/). Key techniques relevant to this playbook:
+>
 > - [T1484.002 — Trust Modification](https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1484.002.html): Manipulating Identity Center configuration (permission sets, account assignments) to establish unauthorized access paths
 > - [T1098.001 — Additional Cloud Credentials](https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.001.html): Creating access keys, login profiles, or backdoor users in member accounts during SSO sessions to persist beyond session revocation
 > - [T1098.003 — Additional Cloud Roles](https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1098.003.html): Creating new permission sets or modifying existing ones to grant elevated privileges
@@ -835,6 +839,7 @@ aws guardduty get-findings \
 ```
 
 **Target configuration:** Route all three rules to an SNS topic that triggers:
+
 - PagerDuty / on-call notification (for out-of-window changes)
 - Security Hub custom finding (for audit trail)
 - Lambda function for automated validation against approved baseline (optional)

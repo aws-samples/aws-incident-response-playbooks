@@ -47,19 +47,24 @@ During an active incident, responders need to quickly understand whether regulat
 ## Key Principles
 
 ### 1. When in Doubt, Assume Notification is Required
+
 It is better to notify early and update later than to miss a deadline. Most regulations allow for incomplete initial notifications with follow-up reports.
 
 ### 2. The Clock Starts at Awareness, Not Confirmation
+
 For GDPR and most frameworks, the notification clock starts when you become **aware** of the breach — not when you've completed your investigation. "Awareness" typically means when you have a reasonable degree of certainty that a breach has occurred.
 
 ### 3. Document Everything
+
 Regardless of whether notification is required, document:
+
 - When the incident was detected
 - When the incident was assessed
 - The rationale for notification/non-notification decisions
 - All communications with regulators and affected parties
 
 ### 4. Containment Does Not Eliminate Notification Obligations
+
 Even if you contain an incident quickly, if personal data was accessed (even briefly), notification obligations may still apply.
 
 ---
@@ -67,15 +72,18 @@ Even if you contain an incident quickly, if personal data was accessed (even bri
 ## AWS-Specific Considerations
 
 ### Shared Responsibility
+
 - AWS is responsible for security **of** the cloud (infrastructure)
 - Customers are responsible for security **in** the cloud (their data, configurations, access)
 - Regulatory notification for customer data breaches is the **customer's** responsibility
 - AWS will notify customers if AWS infrastructure is compromised (per the [AWS Shared Responsibility Model](https://aws.amazon.com/compliance/shared-responsibility-model/))
 
 ### AWS Artifact
+
 Use [AWS Artifact](https://aws.amazon.com/artifact/) to access AWS compliance reports (SOC 2, PCI-DSS, ISO 27001) that may be needed for your regulatory response.
 
 ### AWS Security Incident Response Service
+
 The [AWS Security Incident Response](https://aws.amazon.com/security-incident-response/) service can assist with evidence gathering and documentation that supports regulatory notification requirements.
 
 ---
