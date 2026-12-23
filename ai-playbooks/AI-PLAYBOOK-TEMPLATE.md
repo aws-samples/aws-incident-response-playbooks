@@ -181,7 +181,6 @@ Examples:
 - `ai-irp-credential-compromise.md`
 - `ai-irp-sts-token-abuse.md`
 - `ai-irp-ec2-compromise.md`
-- `ai-irp-container-eks-compromise.md`
 - `ai-irp-root-takeover.md`
 
 ---
@@ -189,6 +188,6 @@ Examples:
 ## After Creating a New AI Playbook
 
 1. **Add to the routing table** in `ai-irp-core.md` — add a row with keywords and the filename
-2. **Update the README** — move the scenario from "Planned" to "Created" in the status table
+2. **Update the README** — add the scenario to the "Available Playbooks" table
 3. **Test with at least two AI tools** — verify the routing works and the steps are followable
 4. **Verify confirmation gates** — ensure no destructive action can execute without user approval

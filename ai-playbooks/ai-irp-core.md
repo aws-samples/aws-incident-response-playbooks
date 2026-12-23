@@ -47,16 +47,10 @@ Match the user's request against these keywords. Load the corresponding scenario
 | AssumeRole abuse, cross-account pivot, session token, role chaining, federation token | `ai-irp-sts-token-abuse.md` | P1–P2 |
 | S3 exfiltration, bulk GetObject, data download, bucket access anomaly, public bucket | `ai-irp-data-access.md` | P1–P2 |
 | API breach, WAF trigger, OWASP, BOLA, injection, brute force auth, rate limit | `ai-irp-api-security-breach.md` | P1–P2 |
-| DDoS, denial of service, traffic flood, Shield alert | *(planned)* | P2–P3 |
 | ransomware, encryption, ransom note, KMS DeleteKey, locked out of data | `ai-irp-ransomware.md` | P1 |
 | personal data, PII breach, GDPR notification, data subject | `ai-irp-data-access.md` | P1–P2 |
 | STS token, temporary credentials, IMDSv1, metadata service | `ai-irp-sts-token-abuse.md` | P1–P2 |
-| Identity Center, SSO compromise, permission set abuse | *(planned)* | P1–P2 |
-| SAML abuse, federated access, identity provider compromise | *(planned)* | P1–P2 |
-| insider threat, employee, authorized user abuse, data theft internal | *(planned)* | P1–P2 |
 | EC2 compromise, instance compromise, C2 traffic, reverse shell, lateral movement | `ai-irp-ec2-compromise.md` | P1–P2 |
-| container compromise, EKS, pod escape, Kubernetes, ECR poisoning | *(planned)* | P1–P2 |
-| CI/CD compromise, pipeline, CodeBuild, supply chain, build poisoning | *(planned)* | P1–P2 |
 | cryptomining, crypto, mining pool, GPU spike, cost spike, CoinHive | `ai-irp-cryptomining.md` | P2 |
 | root account, root takeover, root MFA changed, root password, management account | `ai-irp-root-takeover.md` | P1 |
 

@@ -278,7 +278,3 @@ aws ce get-cost-and-usage \
 - Instances in regions you can't access → AWS Support needed
 - Attacker has persistence you can't remove → Escalate to full account compromise
 - Mining is cover for data exfiltration → Pivot to EC2 compromise playbook
-
-## Reference
-
-Full human playbook: `IRP-Cryptomining.md`

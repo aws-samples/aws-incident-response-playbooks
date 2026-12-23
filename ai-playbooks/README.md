@@ -13,7 +13,7 @@ Plain markdown files that give AI assistants the context to help you respond to 
 - Scenario routing based on incident keywords
 - Tool selection strategy (MCP tools > CLI > ask human)
 
-These are **not** replacements for your human playbooks. They are optimized summaries that let AI assistants provide fast, accurate guidance during incidents. Each scenario file references the full human playbook for complete detail.
+These are **not** replacements for your human playbooks. They are optimized summaries that let AI assistants provide fast, accurate guidance during incidents. Scenario files that have a matching human playbook reference it for complete detail.
 
 ## Architecture
 
@@ -102,15 +102,6 @@ This gives you a **defense-in-depth** approach: the playbook defines what *could
 | Cryptomining | `ai-irp-cryptomining.md` | P2 | GPU/CPU spike, mining pools, cost alerts |
 | Root Account Takeover | `ai-irp-root-takeover.md` | P1 | Root login, MFA changes, org modifications |
 | Ransomware | `ai-irp-ransomware.md` | P1 | Encryption activity, ransom notes, KMS abuse |
-
-## Planned (Not Yet Written)
-
-- Denial of Service
-- Identity Center Compromise (AI scenario — human playbook exists)
-- Federated Access Abuse (AI scenario — human playbook exists)
-- Insider Threat (AI scenario — human playbook exists)
-- Container / EKS Compromise
-- CI/CD Pipeline Compromise
 
 ## Contributing
 

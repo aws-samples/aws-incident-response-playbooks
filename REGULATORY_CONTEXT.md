@@ -86,7 +86,7 @@ The [AWS Security Incident Response](https://aws.amazon.com/security-incident-re
 - [CCPA/CPRA Text](https://oag.ca.gov/privacy/ccpa)
 - [HIPAA Breach Notification Rule](https://www.hhs.gov/hipaa/for-professionals/breach-notification/index.html)
 - [PCI-DSS v4.0](https://www.pcisecuritystandards.org/)
-- [PIPEDA Breach Reporting](https://www.priv.gc.ca/en/privacy-topics/business-privacy/safeguards-and-breaches/privacy-breaches/respond-to-a-privacy-breach-at-your-business/)
+- [PIPEDA Breach Reporting](https://www.priv.gc.ca/en/privacy-topics/privacy-for-businesses/privacy-breaches-at-your-business/)
 - [Australian NDB Scheme](https://www.oaic.gov.au/privacy/notifiable-data-breaches)
 - [NIS2 Directive](https://digital-strategy.ec.europa.eu/en/policies/nis2-directive)
 - [SEC Cybersecurity Disclosure Rules](https://www.sec.gov/rules/final/2023/33-11216.pdf)

@@ -337,7 +337,7 @@ aws iam create-login-profile --user-name LEGITIMATE_USER --password-reset-requir
 - Evidence of data exfiltration (S3 GetObject, RDS snapshots shared) → Legal notification
 - Attacker modified CloudTrail or GuardDuty → Assume full account compromise
 - Credential was for a service account with broad permissions → Assume worst case
-- Attacker created or changed an identity provider, enabled IAM Identity Center, or changed AWS Organizations → P1. Follow `IRP-FederatedAccessAbuse.md` / `IRP-IdentityCenterCompromise.md` (there is no AI scenario for these yet).
+- Attacker created or changed an identity provider, enabled IAM Identity Center, or changed AWS Organizations → P1. Follow `IRP-FederatedAccessAbuse.md` / `IRP-IdentityCenterCompromise.md`.
 
 ## Reference
 

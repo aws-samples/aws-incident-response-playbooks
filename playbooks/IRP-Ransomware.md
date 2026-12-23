@@ -4,7 +4,7 @@
 > **Last Reviewed:** 2026-06-18
 > **Status:** `Active`
 > **NIST Framework:** SP 800-61r3 (CSF 2.0 Community Profile)
-> **Related Playbooks:** [IRP-CredCompromise](IRP-CredCompromise.md) | [IRP-EC2Compromise](IRP-EC2Compromise.md) (Coming Soon) | [IRP-DataAccess](IRP-DataAccess.md) | [IRP-S3DataExfiltration](IRP-S3DataExfiltration.md) (Coming Soon)
+> **Related Playbooks:** [IRP-CredCompromise](IRP-CredCompromise.md) | [IRP-DataAccess](IRP-DataAccess.md)
 
 ---
 
@@ -21,8 +21,8 @@ Ransomware in AWS environments differs significantly from traditional on-premise
 This playbook does **not** cover:
 
 - **Initial credential compromise** — If you are still in the process of identifying and containing the compromised credential that enabled the ransomware activity, start with [IRP-CredCompromise](IRP-CredCompromise.md) and return here once containment of the credential is complete.
-- **EC2 instance-level malware (file-encrypting ransomware running inside an instance)** — If ransomware is executing as a process within an EC2 instance (traditional file encryption), see [IRP-EC2Compromise](IRP-EC2Compromise.md) (Coming Soon) for instance isolation and forensics. Return here if the threat actor is also performing API-level destructive actions.
-- **Data exfiltration without encryption/destruction** — If the threat actor is copying data out without encrypting or destroying it (double-extortion exfiltration component), see [IRP-S3DataExfiltration](IRP-S3DataExfiltration.md) (Coming Soon) for the exfiltration response. This playbook focuses on the denial-of-access component.
+- **EC2 instance-level malware (file-encrypting ransomware running inside an instance)** — If ransomware is executing as a process within an EC2 instance (traditional file encryption), instance isolation and forensics are outside the scope of this playbook. Use this playbook if the threat actor is also performing API-level destructive actions.
+- **Data exfiltration without encryption/destruction** — If the threat actor is copying data out without encrypting or destroying it (double-extortion exfiltration component), the exfiltration response is outside the scope of this playbook. This playbook focuses on the denial-of-access component.
 - **Extortion without technical action** — If you receive a ransom demand but no technical evidence of encryption or deletion, treat as a threat/social engineering event and engage Legal.
 
 ### Applicable Finding Types

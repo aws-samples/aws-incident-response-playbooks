@@ -4,7 +4,7 @@
 > **Last Reviewed:** 2026-06-18
 > **Status:** `Active`
 > **NIST Framework:** SP 800-61r3 (CSF 2.0 Community Profile)
-> **Related Playbooks:** [IRP-CredCompromise](IRP-CredCompromise.md) | [IRP-Ransomware](IRP-Ransomware.md) | [IRP-NetworkIntrusion](IRP-NetworkIntrusion.md) (Coming Soon) | [IRP-ResourceHijacking](IRP-ResourceHijacking.md) (Coming Soon)
+> **Related Playbooks:** [IRP-CredCompromise](IRP-CredCompromise.md) | [IRP-Ransomware](IRP-Ransomware.md)
 
 ---
 
@@ -20,10 +20,10 @@ Denial of Service (DoS) and Distributed Denial of Service (DDoS) attacks attempt
 
 This playbook does **not** cover:
 
-- **Resource hijacking for cryptomining or botnet participation** — If compromised resources are generating outbound DoS traffic (your infrastructure as the attack source), see [IRP-ResourceHijacking](IRP-ResourceHijacking.md) (Coming Soon).
+- **Resource hijacking for cryptomining or botnet participation** — If compromised resources are generating outbound DoS traffic (your infrastructure as the attack source), that is outside the scope of this playbook.
 - **Credential compromise leading to service disruption** — If a threat actor uses stolen credentials to delete resources or modify configurations causing an outage, see [IRP-CredCompromise](IRP-CredCompromise.md).
 - **Ransomware with availability impact** — If the availability loss is due to encryption of data or systems, see [IRP-Ransomware](IRP-Ransomware.md).
-- **Network intrusion with lateral movement** — If the DoS is a diversion for active network intrusion, pivot to [IRP-NetworkIntrusion](IRP-NetworkIntrusion.md) (Coming Soon) once the intrusion is confirmed.
+- **Network intrusion with lateral movement** — If the DoS is a diversion for active network intrusion, the intrusion response is outside the scope of this playbook.
 
 ### Applicable Finding Types
 

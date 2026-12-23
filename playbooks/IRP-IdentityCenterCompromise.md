@@ -23,7 +23,7 @@ This playbook does **not** cover:
 - **IAM credential compromise (access keys, console passwords)** — If the primary vector is stolen long-term IAM credentials without Identity Center involvement, see [IRP-CredCompromise](IRP-CredCompromise.md). If a stolen IAM credential was used to enable IAM Identity Center (`StartSSO`) or change its configuration, contain the credential with [IRP-CredCompromise](IRP-CredCompromise.md#if-the-threat-actor-created-or-modified-identities) and use this playbook for the Identity Center instance.
 - **Federated identity provider compromise (Okta, Microsoft Entra ID, Ping)** — If the initial compromise is at the external IdP level and Identity Center is configured with an external identity source, see [IRP-FederatedAccessAbuse](IRP-FederatedAccessAbuse.md). If the threat actor compromised the IdP and is using it to access AWS via Identity Center, start with that playbook and pivot here for AWS-side containment.
 - **STS token abuse via AssumeRole chains** — If the threat actor is abusing temporary credentials obtained through role chaining without modifying Identity Center configuration, see [IRP-STSTokenAbuse](IRP-STSTokenAbuse.md).
-- **Service Control Policy (SCP) manipulation** — If the threat actor is modifying SCPs directly in AWS Organizations without Identity Center involvement, that is an Organizations-level incident (future playbook).
+- **Service Control Policy (SCP) manipulation** — If the threat actor is modifying SCPs directly in AWS Organizations without Identity Center involvement, that is an Organizations-level incident.
 
 ### Applicable Finding Types
 
@@ -867,7 +867,7 @@ See [Regulatory Context](../REGULATORY_CONTEXT.md) for the full notification obl
 - [AWS Security Incident Response Guide](https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.html)
 - [AWS Security Incident Response Service Documentation](https://docs.aws.amazon.com/security-ir/latest/userguide/what-is-security-ir.html)
 - [AWS IAM Identity Center User Guide](https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html)
-- [AWS IAM Identity Center API Reference](https://docs.aws.amazon.com/singlesignon/latest/APIReference/welcome.html)
+- [AWS IAM Identity Center API Reference](https://docs.aws.amazon.com/singlesignon/latest/APIReference/Welcome.html)
 - [AWS Identity Store API Reference](https://docs.aws.amazon.com/singlesignon/latest/IdentityStoreAPIReference/welcome.html)
 - [AWS Well-Architected Framework — Security Pillar: Incident Response](https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/incident-response.html)
 - [Amazon GuardDuty Finding Types](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html)
