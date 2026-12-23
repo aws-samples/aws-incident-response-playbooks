@@ -270,7 +270,3 @@ aws iam delete-role-policy \
 - Instance role used to access other accounts → Cross-account incident, engage all account owners
 - Evidence of data staging or exfiltration → Legal notification, possible P1 escalation
 - Attacker modified CloudTrail or VPC Flow Logs → Assume broader compromise
-
-## Reference
-
-Full human playbook: `IRP-EC2Compromise.md`

@@ -245,7 +245,7 @@ Secondly, review the incident itself and the response to it, to determine if any
 
 ### Incident Response
 https://aws.amazon.com/blogs/security/how-get-started-security-response-automation-aws/<br>
-https://docs.aws.amazon.com/whitepapers/latest/https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html<br>
+https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html<br>
 https://aws.amazon.com/blogs/security/how-to-automate-incident-response-in-aws-cloud-for-ec2-instances/<br>
 https://aws.amazon.com/blogs/security/forensic-investigation-environment-strategies-in-the-aws-cloud/<br>
 https://aws.github.io/aws-eks-best-practices/security/docs/incidents/<br>

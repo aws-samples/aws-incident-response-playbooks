@@ -441,7 +441,7 @@ Use the AWS Ground Station digital twin to validate that your scheduling and con
 
 - [NIST SP 800-61r3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
 - [AWS Security Incident Response Guide](https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.html)
-- [AWS Security Incident Response Service Documentation](https://docs.aws.amazon.com/security-incident-response/)
+- [AWS Security Incident Response Service Documentation](https://docs.aws.amazon.com/security-ir/latest/userguide/what-is.html)
 - [Amazon GuardDuty Finding Types](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html)
 - [AWS Ground Station User Guide](https://docs.aws.amazon.com/ground-station/latest/ug/what-is-aws-ground-station.html)
 - [Test and integrate ground segment with AWS Ground Station digital twin](https://docs.aws.amazon.com/ground-station/latest/ug/digital-twin.html)

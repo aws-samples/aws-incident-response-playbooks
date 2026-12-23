@@ -4,7 +4,7 @@ These playbooks are provided as templates for organizations building incident re
 
 All playbooks are aligned to the [NIST SP 800-61 Revision 3: Incident Response Recommendations and Considerations for Cybersecurity Risk Management](https://csrc.nist.gov/pubs/sp/800/61/r3/final) framework and mapped to the CSF 2.0 Community Profile.
 
-> **What's new in this version:** This repository was significantly refreshed in 2026. Playbooks have been rewritten to align with NIST SP 800-61r3 (previously r2), reference current AWS services (including the AWS Security Incident Response service, IAM Access Analyzer, Amazon Macie, and GuardDuty Runtime Monitoring), and follow a standardized template structure. AI-assisted playbook variants and automation patterns have been added.
+> **What's new in this version:** This repository was significantly refreshed in 2026. Playbooks have been rewritten to align with NIST SP 800-61r3 (previously r2), reference current AWS services (including the AWS Security Incident Response service, IAM Access Analyzer, Amazon Macie, and GuardDuty Runtime Monitoring), and follow a standardized template structure. AI-assisted playbook variants have been added.
 
 ---
 
@@ -35,10 +35,6 @@ All playbooks are aligned to the [NIST SP 800-61 Revision 3: Incident Response R
 
 | Playbook | Description |
 |---|---|
-| [EC2 Compromise](playbooks/IRP-EC2Compromise.md) | Instance-level compromise — C2, lateral movement, IMDS abuse |
-| [Container/EKS Compromise](playbooks/IRP-ContainerEKSCompromise.md) | Pod escape, malicious images, IRSA abuse, Kubernetes RBAC manipulation |
-| [CI/CD Compromise](playbooks/IRP-CICDCompromise.md) | Pipeline compromise, dependency poisoning, build artifact tampering |
-| [Cryptomining](playbooks/IRP-Cryptomining.md) | Unauthorized compute resource abuse for cryptocurrency mining |
 | [Ransomware](playbooks/IRP-Ransomware.md) | Cloud-native ransomware — EBS encryption, S3 deletion, KMS abuse |
 | [Denial of Service](playbooks/IRP-DoS.md) | DDoS and application-layer attacks |
 
@@ -47,8 +43,6 @@ All playbooks are aligned to the [NIST SP 800-61 Revision 3: Incident Response R
 | Playbook | Description |
 |---|---|
 | [Data Access](playbooks/IRP-DataAccess.md) | Unauthorized access to data stores (S3, DynamoDB, Secrets Manager) |
-| [S3 Data Exfiltration](playbooks/IRP-S3DataExfiltration.md) | Bulk S3 extraction — replication abuse, presigned URLs, batch operations |
-| [Root Account Takeover](playbooks/IRP-AccountTakeoverRoot.md) | Root credential compromise — always P1 |
 | [Personal Data Breach](playbooks/IRP-PersonalDataBreach.md) | Regulatory notification workflow when personal data is involved |
 
 ### AI / Agentic Workload Scenarios
@@ -63,17 +57,6 @@ Incident response for Amazon Bedrock AgentCore — autonomous AI agents whose bl
 | [AgentCore Tool Abuse](playbooks/Amazon%20Bedrock%20AgentCore%20Playbooks/IRP-AgentCoreToolAbuse.md) | Code Interpreter SSRF / exfiltration, Browser SSRF / saved-profile persistence, network-mode drift to PUBLIC |
 | [AgentCore Observability Tampering](playbooks/Amazon%20Bedrock%20AgentCore%20Playbooks/IRP-AgentCoreObservabilityTampering.md) | CloudTrail / Log Group / X-Ray / KMS tampering that blinds the investigator; Evaluations-role trace exfiltration |
 
-### GuardDuty Finding Quick-Response Guides
-
-These are finding-specific quick-response guides (5-minute triage) that route to the full lifecycle playbooks above.
-
-| Category | Findings Covered |
-|---|---|
-| [EC2 Findings](guardduty-playbooks/ec2-findings.md) | Backdoor, Trojan, CryptoCurrency, UnauthorizedAccess, Recon, Impact |
-| [S3 Findings](guardduty-playbooks/s3-findings.md) | Exfiltration, Discovery, Impact, Policy, UnauthorizedAccess |
-| [IAM Findings](guardduty-playbooks/iam-findings.md) | CredentialAccess, Discovery, InitialAccess, Persistence, PrivilegeEscalation |
-| [EKS & Runtime Findings](guardduty-playbooks/eks-runtime-findings.md) | Execution, PrivilegeEscalation, Persistence, Discovery, DefenseEvasion |
-
 ---
 
 ## AI-Assisted Playbooks
@@ -83,20 +66,6 @@ The `ai-playbooks/` directory contains vendor-agnostic, AI-readable versions of 
 The AI playbooks are designed with human-in-the-loop safeguards: the AI guides and recommends, but always waits for explicit human confirmation before executing any action that modifies the environment.
 
 See the [AI Playbooks README](ai-playbooks/README.md) for setup instructions and architecture details.
-
----
-
-## Automation Patterns
-
-The `automation-patterns/` directory contains reference examples showing how to wire AWS services for IR automation. These are starting points, not production-ready IaC.
-
-| Pattern | Description |
-|---|---|
-| [EventBridge Rules](automation-patterns/eventbridge-rules.md) | 10 event patterns for common IR triggers (GuardDuty, root activity, CloudTrail tampering) |
-| [Step Functions Workflow](automation-patterns/step-functions-ir-workflow.md) | Reference state machine for IR orchestration with human approval gates |
-| [Security Hub Custom Actions](automation-patterns/security-hub-custom-actions.md) | Human-in-the-loop automation — click a button to isolate, revoke, or preserve |
-
-For production-ready implementations, see [aws-samples/aws-security-incident-response-integrations](https://github.com/aws-samples/aws-security-incident-response-integrations).
 
 ---
 

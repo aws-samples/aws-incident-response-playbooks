@@ -117,16 +117,10 @@ Regardless of priority, the first responder should:
 | Indicators | Likely Scenario | Playbook |
 |---|---|---|
 | Unusual API calls from unknown IP, new access keys created | Credential compromise | [IRP-CredCompromise](playbooks/IRP-CredCompromise.md) |
-| Large data transfers, S3 GetObject spikes, unusual Macie findings | Data exfiltration | [IRP-S3DataExfiltration](playbooks/IRP-S3DataExfiltration.md) |
-| GuardDuty CryptoCurrency findings, CPU spikes, unusual instance types | Cryptomining | [IRP-Cryptomining](playbooks/IRP-Cryptomining.md) |
 | Encrypted volumes, ransom notes, backup deletion attempts | Ransomware | [IRP-Ransomware](playbooks/IRP-Ransomware.md) |
 | AssumeRole chains, cross-account activity, unusual federation | STS token abuse | [IRP-STSTokenAbuse](playbooks/IRP-STSTokenAbuse.md) |
 | SSO permission changes, new assignments, IdP configuration changes | Identity Center compromise | [IRP-IdentityCenterCompromise](playbooks/IRP-IdentityCenterCompromise.md) |
 | Traffic spikes, 5xx errors, Shield/WAF alerts | DoS/DDoS | [IRP-DoS](playbooks/IRP-DoS.md) |
-| Pod escape, container runtime alerts, Kubernetes audit anomalies | Container/EKS compromise | [IRP-ContainerEKSCompromise](playbooks/IRP-ContainerEKSCompromise.md) |
-| Build artifact changes, dependency alerts, pipeline modifications | CI/CD compromise | [IRP-CICDCompromise](playbooks/IRP-CICDCompromise.md) |
-| Root login, MFA changes, account recovery attempts | Root account takeover | [IRP-AccountTakeoverRoot](playbooks/IRP-AccountTakeoverRoot.md) |
-| C2 traffic, reverse shells, IMDS access from unusual processes | EC2 compromise | [IRP-EC2Compromise](playbooks/IRP-EC2Compromise.md) |
 | Off-hours bulk access, privilege escalation by authorized user | Insider threat | [IRP-InsiderThreat](playbooks/IRP-InsiderThreat.md) |
 | SAML assertion anomalies, IdP config changes, federated session abuse | Federated access abuse | [IRP-FederatedAccessAbuse](playbooks/IRP-FederatedAccessAbuse.md) |
 | Personal data access confirmed, Macie PII findings | Personal data breach | [IRP-PersonalDataBreach](playbooks/IRP-PersonalDataBreach.md) |

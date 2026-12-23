@@ -12,7 +12,7 @@
 > **Last Reviewed:** YYYY-MM-DD
 > **Status:** `Draft` | `Active` | `Deprecated`
 > **NIST Framework:** SP 800-61r3 (CSF 2.0 Community Profile)
-> **Related Playbooks:** [IRP-CredCompromise](../IRP-CredCompromise.md) | [IRP-Ransomware](../IRP-Ransomware.md) | *(add as applicable)*
+> **Related Playbooks:** [IRP-CredCompromise](playbooks/IRP-CredCompromise.md) | [IRP-Ransomware](playbooks/IRP-Ransomware.md) | *(add as applicable)*
 
 ---
 
@@ -28,8 +28,8 @@
 
 This playbook does **not** cover:
 
-- *(e.g., "If you are seeing AssumeRole chain abuse without initial credential theft, see [IRP-STSTokenAbuse](../IRP-STSTokenAbuse.md) instead.")*
-- *(e.g., "For ransomware that originated from this compromise type, pivot to [IRP-Ransomware](../IRP-Ransomware.md) once containment here is complete.")*
+- *(e.g., "If you are seeing AssumeRole chain abuse without initial credential theft, see [IRP-STSTokenAbuse](playbooks/IRP-STSTokenAbuse.md) instead.")*
+- *(e.g., "For ransomware that originated from this compromise type, pivot to [IRP-Ransomware](playbooks/IRP-Ransomware.md) once containment here is complete.")*
 - *(List 2–4 adjacent scenarios and where to route them)*
 
 ### Applicable Finding Types
@@ -420,7 +420,7 @@ aws guardduty get-findings \
 
 > `[Legal / Compliance]` owns this section during an active incident.
 
-See [Regulatory Context](../REGULATORY_CONTEXT.md) for the full notification obligation matrix by regulation and incident type.
+See [Regulatory Context](REGULATORY_CONTEXT.md) for the full notification obligation matrix by regulation and incident type.
 
 **Quick reference for this scenario:**
 

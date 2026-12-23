@@ -297,7 +297,3 @@ aws s3api list-buckets --query "Buckets[].Name" --output text | \
 - Attacker changed billing/payment → Fraud team engagement
 - Attacker closed the account → AWS Support emergency, 90-day recovery window
 - Multiple root accounts compromised → Coordinated attack, engage AWS CIRT
-
-## Reference
-
-Full human playbook: `IRP-RootTakeover.md`

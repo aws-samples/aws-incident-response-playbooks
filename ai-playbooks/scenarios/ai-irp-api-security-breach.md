@@ -251,5 +251,4 @@ Present to user:
 
 ## Reference
 
-Full human playbook: `IRP-APISecurityBreach.md` *(planned — PR4/PR7)*
 OWASP API Security Top 10 (2023): https://owasp.org/API-Security/editions/2023/en/0x11-t10/
