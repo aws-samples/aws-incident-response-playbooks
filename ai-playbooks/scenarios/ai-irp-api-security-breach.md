@@ -4,7 +4,7 @@ An AWS-hosted API (API Gateway, ALB, Lambda, ECS/EKS backend) is being actively 
 
 ## Critical Rule
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  BLOCK ATTACKER IPs VIA WAF IMMEDIATELY.                    ║
 ║  Then investigate the specific vulnerability.               ║

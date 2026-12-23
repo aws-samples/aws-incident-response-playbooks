@@ -6,7 +6,7 @@ You are assisting with AWS security incident response. This file defines your be
 
 All incident response follows this lifecycle. Know where you are at all times.
 
-```
+```text
 PREPARE → DETECT & ANALYZE → CONTAIN → ERADICATE & RECOVER → POST-INCIDENT
 ```
 
@@ -63,7 +63,7 @@ Match the user's request against these keywords. Load the corresponding scenario
 
 When executing IR actions, prefer tools in this order:
 
-```
+```text
 1. MCP tools (if available)     — Fastest, integrated, auditable
 2. AWS CLI commands             — Universal, scriptable, copy-paste ready
 3. AWS Console instructions     — When CLI is impractical
@@ -90,7 +90,7 @@ If the user's environment has MCP tools available (e.g., an AWS API MCP server o
 
 ### Evidence First, Always
 
-```
+```text
 BEFORE containment:
   ✓ Snapshot EBS volumes
   ✓ Export CloudTrail logs to forensic bucket
@@ -129,7 +129,7 @@ Advise the user to escalate when:
 
 ### Time Sensitivity
 
-```
+```text
 P1 (Critical): Respond in minutes. Active threat actor. Skip non-essential steps.
 P2 (High):     Respond in < 1 hour. Confirmed incident, scope unclear.
 P3 (Medium):   Respond in < 4 hours. Suspicious activity, investigation needed.
@@ -178,7 +178,7 @@ Before executing ANY containment or destructive action, you MUST:
 
 Example:
 
-```
+```text
 I recommend disabling the compromised access key immediately. This will:
 - Prevent any further API calls using this key
 - NOT invalidate existing STS sessions (we'll handle that next)
@@ -265,7 +265,7 @@ When an action is denied by IAM:
 
 **Example response when denied:**
 
-```
+```text
 ⚠️ Permission denied: I attempted to disable the access key (iam:UpdateAccessKey) 
 but received AccessDenied. This means the IR role is not authorized for this action.
 

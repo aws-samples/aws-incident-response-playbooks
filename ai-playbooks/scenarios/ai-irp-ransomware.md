@@ -4,7 +4,7 @@ Active ransomware in an AWS environment — data encryption, KMS key deletion, r
 
 ## Critical Rule
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  SPEED IS THE PRIORITY.                                     ║
 ║  Apply emergency SCP FIRST to stop the spread.              ║

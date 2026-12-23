@@ -172,6 +172,7 @@ We welcome contributions that were drafted with AI assistance. When submitting A
 ### Testing Tools
 
 - [markdownlint](https://github.com/DavidAnson/markdownlint) — Markdown style and consistency
+  - Run the same check as CI locally: `npx markdownlint-cli2 --config .github/workflows/validate-playbooks.markdownlint.jsonc "**/*.md" "#node_modules"`
 - [markdown-link-check](https://github.com/tcort/markdown-link-check) — Verify all links resolve
 - AWS CLI with `--dry-run` flags where available
 - A dedicated AWS test account (never test against production)

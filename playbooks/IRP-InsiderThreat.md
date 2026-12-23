@@ -273,7 +273,7 @@ If this incident is P1 or P2 (and Legal has authorized engagement), consider eng
 - **If you need assistance from AWS CIRT:** Open a support case with Critical severity and request assistance from the AWS Customer Incident Response Team (CIRT). Include relevant finding IDs and note that this is an insider threat investigation.
 
 > 📌 You do not need the Security Incident Response service to get help from AWS CIRT. All AWS customers can request CIRT assistance through a support case, regardless of support plan level.
-
+>
 > 🤖 **Automation opportunity:** EventBridge rules can trigger automated evidence collection when Macie or GuardDuty findings exceed severity thresholds for known principals. See [Appendix D](#appendix-d--automation-hooks).
 
 ---
@@ -282,7 +282,7 @@ If this incident is P1 or P2 (and Legal has authorized engagement), consider eng
 
 > **CSF 2.0 Function:** Respond (Contain)
 > **Goal:** Stop the spread of the incident and prevent further damage without destroying evidence.
-
+>
 > ⚠️ **INSIDER THREAT CONTAINMENT IS FUNDAMENTALLY DIFFERENT FROM EXTERNAL THREAT CONTAINMENT.**
 >
 > With external threats, you typically want to block access immediately. With insider threats, you often want to **monitor first** to understand the full scope of activity before the subject becomes aware of the investigation. The decision to monitor vs. block **must involve Legal counsel** and is driven by:
@@ -294,7 +294,7 @@ If this incident is P1 or P2 (and Legal has authorized engagement), consider eng
 
 ### 3.1 Containment Decision
 
-```
+```text
 Has Legal authorized containment actions?
 │
 ├── NO → STOP. Continue monitoring only. Return to Legal with evidence update.
@@ -530,7 +530,7 @@ After any containment action, ensure the following:
 
 > **CSF 2.0 Function:** Respond (Eradicate) · Recover
 > **Goal:** Remove the root cause, validate the environment is clean, and restore normal operations.
-
+>
 > ⚠️ **Eradication in insider threat cases is driven by Legal/HR decisions, not IR team decisions.** The IR team executes technical actions as authorized. Timing of eradication often aligns with HR actions (termination, resignation effective date).
 
 ### 4.1 Root Cause Identification

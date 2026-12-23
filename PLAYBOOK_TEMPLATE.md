@@ -193,7 +193,7 @@ For P1 or P2 incidents, consider engaging AWS for additional support:
 
 Before acting, consider the tradeoff:
 
-```
+```text
 Is containment action required immediately?
 │
 ├── YES (active exfiltration / lateral movement)

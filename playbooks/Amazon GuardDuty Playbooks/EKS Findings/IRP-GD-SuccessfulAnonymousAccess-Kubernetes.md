@@ -69,7 +69,7 @@ This finding informs you that an API operation was successfully invoked by the s
 1. Identify Pod, Node, and User information to be used in **Part 2**.
     * Pod information can be found in the Resource.KubernetesWorkloadDetails section of the GuardDuty finding.
     * Node information can be found after determining the pod name. Once you have the pod name you can run the command provided below to determine the node name.
-       * kubectl get pods <name> --namespace <namespace> -o=jsonpath='{.spec.nodeName}{"\n"}'
+       * `kubectl get pods <name> --namespace <namespace> -o=jsonpath='{.spec.nodeName}{"\n"}'`
     * User information can be found in the Resource.KubernetesDetails.KubernetesUserDetails section of the GuardDuty Finding.
 1. Identify the origination information from which the Kubernetes APIs were called. In GuardDuty, Look at the Resource.Service.Action section of the finding
     * Verify that the IP address is valid for your enterprise users
@@ -88,7 +88,7 @@ If you determine that the activity is unauthorized, or decide it is prudent to a
 
 1. The first step is to examine the permissions that have been granted to the system:anonymous user, and determine what permissions are needed. To accomplish this, you need to first understand what permissions the `system:anonymous user` has. You can use an [rbac-lookup tool](https://github.com/FairwindsOps/rbac-lookup) to list the Kubernetes roles and cluster roles bound to users, service accounts, and groups. An alternative method can be found at this [GitHub page](https://github.com/mhausenblas/rbac.dev).
 
-```
+```bash
 ./rbac-lookup | grep -P 'system:(anonymous)|(unauthenticated)'
 system:anonymous               cluster-wide        ClusterRole/system:discovery
 system:unauthenticated         cluster-wide        ClusterRole/system:discovery
@@ -174,7 +174,7 @@ This is the stage for taking remedial action to minimize the impact of the unint
 
 #### Get a list of total calls a user has made and whether they were successful
 
-```
+```sql
 select eventname, count(*) as total, eventsource, awsregion, errormessage
 from cloudtrail_logs
 where useridentity.principalid = 'AROA…'
@@ -184,7 +184,7 @@ order by total desc;
 
 #### Find all events by a particular user after a given date range (not including Describe/List events):
 
-```
+```sql
 select eventname, useridentity.username, sourceIPAddress, eventtime, requestparameters from cloudtrail_logs
 where (useridentity.username like '%ExampleUser%')
 and eventtime > '2017-06-01T00:00:00Z'
@@ -194,7 +194,7 @@ order by eventtime asc;
 
 #### For an IAM user:
 
-```
+```sql
 select eventname, useridentity.username, sourceIPAddress, eventtime, requestparameters from cloudtrail_logs
 where (useridentity.username like '%ExampleUser%')
 and eventtime > '2017-06-01T00:00:00Z'

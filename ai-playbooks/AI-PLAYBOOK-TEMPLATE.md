@@ -173,7 +173,7 @@ When converting a human playbook to an AI version, verify:
 
 AI playbook files follow this naming pattern:
 
-```
+```text
 ai-irp-[scenario-name-with-hyphens].md
 ```
 

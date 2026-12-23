@@ -4,7 +4,7 @@ Unauthorized access to Amazon S3 buckets — via misconfigured bucket policies, 
 
 ## Critical Rule
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  IDENTIFY THE ACCESS VECTOR BEFORE CONTAINMENT.             ║
 ║  Is it public exposure (misconfigured bucket) or            ║

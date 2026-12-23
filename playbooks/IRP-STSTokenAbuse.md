@@ -248,7 +248,7 @@ If this incident is P1 or P2, consider engaging AWS for support:
 - **If you need assistance from AWS CIRT:** Open a support case with Critical severity and request assistance from the AWS Customer Incident Response Team (CIRT). Include relevant finding IDs and a summary of what you have observed.
 
 > 📌 You do not need the Security Incident Response service to get help from AWS CIRT. All AWS customers can request CIRT assistance through a support case, regardless of support plan level.
-
+>
 > 🤖 **Automation opportunity:** Security Hub custom actions can auto-create Security Incident Response cases when `InstanceCredentialExfiltration` findings are detected.
 
 ---
@@ -262,7 +262,7 @@ If this incident is P1 or P2, consider engaging AWS for support:
 
 Before acting, consider the tradeoff:
 
-```
+```text
 Is the attacker actively chaining roles or accessing data?
 │
 ├── YES (active cross-account movement / data access)
@@ -399,7 +399,7 @@ If you have identified the specific `accessKeyId` of the stolen session (from Cl
 ```
 
 > 📌 The condition `ec2:RoleDelivery: 1.0` specifically targets credentials delivered via IMDSv1. This blocks only IMDSv1-delivered credentials while allowing IMDSv2-delivered credentials to continue working.
-
+>
 > 🤖 **Automation opportunity:** AWS Systems Manager Automation runbook to simultaneously revoke sessions across multiple accounts. Trigger via EventBridge when `InstanceCredentialExfiltration` findings are detected.
 
 ### 3.3 Evidence Preservation Reminders
@@ -850,7 +850,7 @@ Deploy this EventBridge rule to detect and alert on AssumeRole calls that cross 
 
 ### Pattern 1: IMDSv1 Credential Theft → Cross-Account Pivot
 
-```
+```text
 Attacker → SSRF on web app → IMDSv1 (169.254.169.254/latest/meta-data/iam/security-credentials/ROLE)
          → Obtains temporary credentials (AccessKeyId, SecretAccessKey, Token)
          → Uses credentials from attacker infrastructure (outside AWS)
@@ -861,7 +861,7 @@ Attacker → SSRF on web app → IMDSv1 (169.254.169.254/latest/meta-data/iam/se
 
 ### Pattern 2: Confused Deputy Attack
 
-```
+```text
 Attacker → Creates AWS account → Configures service to call AssumeRole on victim's role
          → Victim's role trust policy allows the service principal without ExternalId
          → Attacker's service assumes victim's role → Access to victim's resources
@@ -871,7 +871,7 @@ Attacker → Creates AWS account → Configures service to call AssumeRole on vi
 
 ### Pattern 3: Role Chain Privilege Escalation
 
-```
+```text
 Attacker → Compromises low-privilege role (Role A: read-only)
          → Role A can AssumeRole to Role B (Role B: write access)
          → Role B can AssumeRole to Role C (Role C: admin access)
@@ -882,7 +882,7 @@ Attacker → Compromises low-privilege role (Role A: read-only)
 
 ### Pattern 4: GetSessionToken for MFA Bypass
 
-```
+```text
 Attacker → Steals long-term access key (no MFA device access)
          → Calls GetSessionToken (does not require MFA for basic session)
          → Uses session token to call APIs that don't enforce MFA condition
@@ -893,7 +893,7 @@ Attacker → Steals long-term access key (no MFA device access)
 
 ### Pattern 5: AssumeRoleWithWebIdentity Abuse
 
-```
+```text
 Attacker → Compromises OIDC token (e.g., from CI/CD pipeline, mobile app)
          → Calls AssumeRoleWithWebIdentity with stolen token
          → Obtains temporary AWS credentials scoped to the web identity role

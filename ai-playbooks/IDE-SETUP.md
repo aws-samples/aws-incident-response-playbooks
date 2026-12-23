@@ -4,7 +4,7 @@ This is the ONLY file with vendor-specific content. The playbook files themselve
 
 ## Architecture Recap
 
-```
+```text
 ai-irp-core.md              ← Always loaded (router + principles)
 scenarios/ai-irp-*.md       ← Loaded on demand per incident type
 ```
@@ -51,7 +51,7 @@ Reference scenario files in conversation using `#` mentions, or instruct Kiro to
 
 ### Recommended File Structure
 
-```
+```text
 .kiro/
   steering/
     ai-irp-core.md          (inclusion: auto)
@@ -92,7 +92,7 @@ Place `ai-irp-core.md` content directly in `CLAUDE.md` under an `## Incident Res
 
 ### File Structure
 
-```
+```text
 project-root/
   CLAUDE.md                  (references playbook files)
   playbooks/
@@ -139,7 +139,7 @@ alwaysApply: false
 
 ### File Structure
 
-```
+```text
 .cursor/
   rules/
     ai-irp-core.mdc              (alwaysApply: true)
@@ -185,7 +185,7 @@ When a specific incident type is identified, load the corresponding file:
 
 ### File Structure
 
-```
+```text
 project-root/
   .windsurfrules              (contains core router)
   playbooks/
@@ -225,7 +225,7 @@ For specific incident types, reference the scenario files in this repository:
 
 ### File Structure
 
-```
+```text
 project-root/
   .github/
     copilot-instructions.md   (contains core router)
@@ -250,7 +250,7 @@ For tools without file-based configuration, paste content directly into the syst
 
 Start each IR session with:
 
-```
+```text
 I need help with an AWS security incident. Here are my IR playbooks:
 
 [Paste ai-irp-core.md]

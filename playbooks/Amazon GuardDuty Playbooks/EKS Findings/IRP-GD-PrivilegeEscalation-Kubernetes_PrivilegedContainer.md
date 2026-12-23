@@ -69,7 +69,7 @@ This finding informs you that a privileged container was launched on your Kubern
 1. Identify Pod, Node, and User information to be used in **Part 2**.
     * Pod information can be found in the Resource.KubernetesWorkloadDetails section of the GuardDuty finding.
     * Node information can be found after determing the pod name. Once you have the pod name you can run the command provided below to determine the node name.
-       * kubectl get pods <name> --namespace <namespace> -o=jsonpath='{.spec.nodeName}{"\n"}'
+       * `kubectl get pods <name> --namespace <namespace> -o=jsonpath='{.spec.nodeName}{"\n"}'`
     * User information can be found in the Resource.KubernetesDetails.KubernetesUserDetails section of the GuardDuty Finding.
 1. Identify the origination information from which the Kubernetes APIs were called. In GuardDuty, Look at the Resource.Service.Action section of the finding
     * Verify that the IP address is valid for your enterprise users
@@ -121,13 +121,13 @@ If you determine that the activity is unauthorized, or decide it is prudent to a
 1. To revoke access of an AWS ConfigMap user:
     * Use the following command to open the ConfigMap.
 
-    ```
+    ```bash
     kubectl edit configmaps aws-auth --namespace kube-system
     ```
 
 1. Identify the role or user entry under the mapRoles or mapUsers section with the same user name as the one reported in the Kubernetes user details section of your GuardDuty finding. See the following example, where the admin user has been identified in a finding.
 
-```
+```yaml
 apiVersion: v1
 data:
   mapRoles: |
@@ -149,7 +149,7 @@ data:
 
 1. Remove that user from the ConfigMap. See the following example where the admin user has been removed.
 
-```
+```yaml
 apiVersion: v1
 data:
   mapRoles: |
@@ -196,7 +196,7 @@ data:
 1. Now that we have contained the user specified in the GuardDuty finding next we will want to contain the pod associated with the finding. Use the sections below to isolate the Pods.
     * A deny all traffic rule may help stop an attack that is already underway by severing all connections to the pod. The following Network Policy will apply to a pod with the label app=web.
 
-```
+```yaml
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

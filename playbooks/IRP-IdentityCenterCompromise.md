@@ -232,7 +232,7 @@ If this incident is P1 or P2, consider engaging AWS for support:
 - **If you need assistance from AWS CIRT:** Open a support case with Critical severity and request assistance from the AWS Customer Incident Response Team (CIRT). Include relevant finding IDs and a summary of what you have observed.
 
 > 📌 You do not need the Security Incident Response service to get help from AWS CIRT. All AWS customers can request CIRT assistance through a support case, regardless of support plan level.
-
+>
 > 🤖 **Automation opportunity:** Configure EventBridge rules to auto-create Security Incident Response cases when `CreatePermissionSet` or `CreateAccountAssignment` events occur outside approved change windows or from unexpected principals.
 
 ---
@@ -315,7 +315,7 @@ aws iam put-role-policy \
 ```
 
 > 📌 Replace the timestamp with the current UTC time. This immediately invalidates all existing sessions while allowing new sessions (once the threat actor's access is removed). SSO session duration is configurable (default 1 hour, max 12 hours) — sessions will naturally expire, but this forces immediate revocation.
-
+>
 > ⚠️ **Impact:** This will terminate active sessions for ALL users of this role, including legitimate users. Coordinate with Application Owners.
 
 **Step 3: Remove unauthorized permission set assignments**
@@ -398,7 +398,7 @@ If the threat actor is actively making changes faster than you can revert them, 
 ```
 
 > ⚠️ **This SCP blocks ALL Identity Center administrative changes except from the break-glass role.** Only apply this during active P1 incidents. Remove immediately after containment is confirmed.
-
+>
 > 🤖 **Automation opportunity:** AWS Systems Manager Automation document to disable an Identity Center user, revoke sessions across all assigned accounts, and send notification — executable in a single invocation.
 
 ### 3.3 Document Containment Actions

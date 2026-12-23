@@ -4,7 +4,7 @@ Unauthorized cryptocurrency mining using your AWS resources. Unlike other incide
 
 ## Critical Rule
 
-```
+```text
 ╔══════════════════════════════════════════════════════════════╗
 ║  TERMINATE FIRST, INVESTIGATE LATER.                        ║
 ║  Cryptomining costs $$$$ per hour. Every minute you         ║

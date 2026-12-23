@@ -254,7 +254,7 @@ Is the IdP compromise confirmed AND are federated sessions active in AWS?
 ### 3.2 Containment Actions
 
 > `[IR Lead]` coordinates. `[Account Owner]` authorizes. `[Identity Team]` handles IdP-side containment in parallel.
-
+>
 > ⚠️ **Critical:** Containment actions here focus on the AWS side. The identity team must simultaneously revoke sessions and secure the IdP. Coordinate but do not wait for IdP remediation before securing AWS access.
 
 **Step 1: Revoke all active federated sessions on affected roles**
@@ -282,7 +282,7 @@ aws iam put-role-policy \
 ```
 
 > 📌 Replace the timestamp with the current UTC time. This immediately invalidates all existing federated sessions while allowing new sessions (once the IdP is secured and federation is re-enabled).
-
+>
 > ⚠️ **Impact:** This will terminate active sessions for ALL users of this role, including legitimate users. Coordinate with Application Owners.
 
 **Step 2: Modify role trust policies to temporarily block federation**
@@ -1037,7 +1037,7 @@ mainSteps:
 
 ### SAML 2.0 Federation Flow (Normal)
 
-```
+```text
 User → Corporate IdP (Okta/Entra ID) → SAML Assertion → AWS STS (AssumeRoleWithSAML) → Temporary Credentials → AWS Console/API
 ```
 
@@ -1052,7 +1052,7 @@ User → Corporate IdP (Okta/Entra ID) → SAML Assertion → AWS STS (AssumeRol
 
 ### OIDC Federation Flow (Normal)
 
-```
+```text
 Application → OIDC IdP → ID Token → AWS STS (AssumeRoleWithWebIdentity) → Temporary Credentials → AWS API
 ```
 
