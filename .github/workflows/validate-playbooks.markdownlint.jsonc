@@ -1,0 +1,16 @@
+// markdownlint rules for the Validate Playbooks workflow (.github/workflows/validate-playbooks.yml).
+// Passed to DavidAnson/markdownlint-cli2-action through its `config` input.
+{
+  "default": true,
+  // Playbook prose and tables are written as long single lines.
+  "MD013": false,
+  // <br> is used for spacing in several playbooks; other HTML is reported.
+  "MD033": { "allowed_elements": ["br"] },
+  "MD041": false,
+  // Parts of a playbook reuse the same sub-headings.
+  "MD024": { "siblings_only": true },
+  "MD026": false,
+  "MD036": false,
+  // Table column style; reported by markdownlint 0.42 (action v25), not by 0.37 (action v19).
+  "MD060": false
+}
