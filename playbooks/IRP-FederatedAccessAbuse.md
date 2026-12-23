@@ -1,7 +1,7 @@
 # IRP-FederatedAccessAbuse: Federated Access Abuse (BEC / IdP Compromise)
 
-> **Playbook Version:** 2.0
-> **Last Reviewed:** 2026-06-25
+> **Playbook Version:** 2.1
+> **Last Reviewed:** 2026-12-21
 > **Status:** `Active`
 > **NIST Framework:** SP 800-61r3 (CSF 2.0 Community Profile)
 > **Related Playbooks:** [IRP-CredCompromise](IRP-CredCompromise.md) | [IRP-IdentityCenterCompromise](IRP-IdentityCenterCompromise.md) | [IRP-STSTokenAbuse](IRP-STSTokenAbuse.md) | [IRP-Ransomware](IRP-Ransomware.md)
@@ -20,7 +20,7 @@ Federated access abuse occurs when an unauthorized party compromises an external
 
 This playbook does **not** cover:
 
-- **Direct IAM credential compromise (access keys, console passwords)** — If the compromise involves stolen long-term AWS credentials rather than federated access, see [IRP-CredCompromise](IRP-CredCompromise.md).
+- **Direct IAM credential compromise (access keys, console passwords)** — If the compromise involves stolen long-term AWS credentials rather than federated access, see [IRP-CredCompromise](IRP-CredCompromise.md). If a stolen IAM credential was used to create or change a SAML/OIDC provider, start with [IRP-CredCompromise](IRP-CredCompromise.md#if-the-threat-actor-created-or-modified-identities) and use [§3.2 Step 4](#32-containment-actions) and [§4.2](#42-remove-persistence-mechanisms) of this playbook for the provider and the roles that trust it.
 - **AWS Identity Center (SSO) compromise** — If the compromise targets Identity Center permission sets or the Identity Center identity store directly, see [IRP-IdentityCenterCompromise](IRP-IdentityCenterCompromise.md).
 - **STS token abuse without IdP compromise** — If the vector is AssumeRole chain abuse or session token manipulation without an upstream IdP compromise, see [IRP-STSTokenAbuse](IRP-STSTokenAbuse.md).
 - **IdP platform investigation and remediation** — This playbook coordinates with the identity team but does not detail Okta/Entra ID/Google Workspace forensics or remediation. That is owned by the identity/IT security team.
@@ -504,8 +504,11 @@ When a federated session is compromised, threat actors commonly create additiona
 - [ ] Unauthorized EventBridge rules (threat actor may disable alerting)
 - [ ] Modified CloudTrail configurations (trails disabled, event selectors modified)
 
+`delete-user` and `delete-role` fail until everything attached to the user or role is removed. Run the full deletion sequence in [IRP-CredCompromise §4.2](IRP-CredCompromise.md#42-remove-credential-based-persistence) ("Removing threat-actor-created users and roles") first; the `delete-user` and `delete-role` calls below are its last steps.
+
 ```bash
 # Delete unauthorized IAM users created during compromised sessions
+# (after the user deletion sequence in IRP-CredCompromise §4.2)
 aws iam delete-user --user-name UNAUTHORIZED_USER
 
 # Delete unauthorized access keys
@@ -514,6 +517,7 @@ aws iam delete-access-key \
   --access-key-id AKID_CREATED_BY_THREAT_ACTOR
 
 # Delete unauthorized IAM roles (threat actor may create non-federated backdoor roles)
+# (after the role deletion sequence in IRP-CredCompromise §4.2)
 aws iam delete-role --role-name UNAUTHORIZED_BACKDOOR_ROLE
 
 # Remove unauthorized policies attached during the incident
@@ -1073,3 +1077,4 @@ Application → OIDC IdP → ID Token → AWS STS (AssumeRoleWithWebIdentity) �
 |---|---|---|---|
 | 1.0 | 2026-05-28 | AWS CIRT | Initial release |
 | 2.0 | 2026-06-25 | AWS CIRT | Full rewrite: aligned with PR2 template conventions, American spelling, separated eradicate/recover phases, moved Athena queries to resources folder, added workshop references and TTC metrics, added Well-Architected references, removed FUD language |
+| 2.1 | 2026-12-21 | AWS CIRT | Persistence created with compromised credentials (issue #26): Out of Scope cross-reference to IRP-CredCompromise for providers created or changed with a stolen IAM credential; §4.2 user and role deletion points to the full deletion sequence in IRP-CredCompromise; companion query 5 uses the same provider event list as query 3 |

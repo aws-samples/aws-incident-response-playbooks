@@ -77,15 +77,18 @@ ORDER BY eventTime ASC;
 
 
 -- ---------------------------------------------------------------------------
--- 5. Detect new or recently modified identity providers across all accounts
+-- 5. Detect new, modified or deleted identity providers across all accounts
 -- Purpose: Run against organization-wide CloudTrail to identify if the threat
---          actor created federation trust in other accounts
+--          actor created or changed federation trust in other accounts
+--          (same event list as query 3)
 -- ---------------------------------------------------------------------------
 SELECT eventTime, eventName, recipientAccountId, userIdentity.arn AS actor,
        sourceIPAddress, requestParameters
 FROM cloudtrail_logs
-WHERE eventName IN ('CreateSAMLProvider', 'CreateOpenIDConnectProvider',
-                    'UpdateSAMLProvider', 'UpdateOpenIDConnectProviderThumbprint')
+WHERE eventName IN ('CreateSAMLProvider', 'UpdateSAMLProvider', 'DeleteSAMLProvider',
+                    'CreateOpenIDConnectProvider', 'DeleteOpenIDConnectProvider',
+                    'AddClientIDToOpenIDConnectProvider',
+                    'UpdateOpenIDConnectProviderThumbprint')
   AND eventTime BETWEEN 'START_TIME' AND 'END_TIME'
 ORDER BY eventTime ASC;
 

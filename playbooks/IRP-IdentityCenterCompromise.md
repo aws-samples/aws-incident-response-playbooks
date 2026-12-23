@@ -1,7 +1,7 @@
 # IRP-IdentityCenterCompromise: AWS Identity Center (SSO) Compromise
 
-> **Playbook Version:** 2.0
-> **Last Reviewed:** 2026-06-28
+> **Playbook Version:** 2.1
+> **Last Reviewed:** 2026-12-21
 > **Status:** `Active`
 > **NIST Framework:** SP 800-61r3 (CSF 2.0 Community Profile)
 > **Related Playbooks:** [IRP-CredCompromise](IRP-CredCompromise.md) | [IRP-FederatedAccessAbuse](IRP-FederatedAccessAbuse.md) | [IRP-STSTokenAbuse](IRP-STSTokenAbuse.md)
@@ -20,7 +20,7 @@ AWS Identity Center (formerly AWS SSO) compromise occurs when an unauthorized pa
 
 This playbook does **not** cover:
 
-- **IAM credential compromise (access keys, console passwords)** — If the primary vector is stolen long-term IAM credentials without Identity Center involvement, see [IRP-CredCompromise](IRP-CredCompromise.md).
+- **IAM credential compromise (access keys, console passwords)** — If the primary vector is stolen long-term IAM credentials without Identity Center involvement, see [IRP-CredCompromise](IRP-CredCompromise.md). If a stolen IAM credential was used to enable IAM Identity Center (`StartSSO`) or change its configuration, contain the credential with [IRP-CredCompromise](IRP-CredCompromise.md#if-the-threat-actor-created-or-modified-identities) and use this playbook for the Identity Center instance.
 - **Federated identity provider compromise (Okta, Microsoft Entra ID, Ping)** — If the initial compromise is at the external IdP level and Identity Center is configured with an external identity source, see [IRP-FederatedAccessAbuse](IRP-FederatedAccessAbuse.md). If the threat actor compromised the IdP and is using it to access AWS via Identity Center, start with that playbook and pivot here for AWS-side containment.
 - **STS token abuse via AssumeRole chains** — If the threat actor is abusing temporary credentials obtained through role chaining without modifying Identity Center configuration, see [IRP-STSTokenAbuse](IRP-STSTokenAbuse.md).
 - **Service Control Policy (SCP) manipulation** — If the threat actor is modifying SCPs directly in AWS Organizations without Identity Center involvement, that is an Organizations-level incident (future playbook).
@@ -37,6 +37,7 @@ This playbook does **not** cover:
 | CloudTrail | `eventSource: identitystore.amazonaws.com`, `eventName: CreateGroup` | MEDIUM |
 | CloudTrail | `eventSource: identitystore.amazonaws.com`, `eventName: CreateGroupMembership` | MEDIUM |
 | CloudTrail | `eventSource: sso.amazonaws.com`, `eventName: RegisterDelegatedAdministrator` | CRITICAL |
+| CloudTrail | `eventName: StartSSO` (IAM Identity Center enabled where it was not in use; see [T1484.002](https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1484.002.html)) | CRITICAL |
 | Amazon GuardDuty | `CredentialAccess:IAMUser/AnomalousBehavior` (on Identity Center admin) | MEDIUM |
 | Amazon GuardDuty | `Persistence:IAMUser/AnomalousBehavior` (permission set changes) | MEDIUM |
 | AWS Security Hub | Identity Center configuration findings | MEDIUM |
@@ -887,3 +888,4 @@ See [Regulatory Context](../REGULATORY_CONTEXT.md) for the full notification obl
 |---|---|---|---|
 | 1.0 | 2026-05-28 | AWS CIRT | Initial release |
 | 2.0 | 2026-06-28 | AWS CIRT | Aligned to FederatedAccessAbuse conventions: added Well-Architected references (SEC10-BP01, BP04, BP05, BP06), separated Eradicate/Recover phases, added TTC technique references, extracted Athena queries to companion SQL file, added "Why It Matters" to metrics, added workshop links and game day resources |
+| 2.1 | 2026-12-21 | AWS CIRT | Persistence created with compromised credentials (issue #26): Out of Scope cross-reference to IRP-CredCompromise when a stolen IAM credential enabled or changed IAM Identity Center; `StartSSO` added to Applicable Finding Types |
